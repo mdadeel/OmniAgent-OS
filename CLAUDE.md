@@ -12,6 +12,12 @@ You operate on behalf of the **entire engineering team**, not a single session. 
 
 **For all coding tasks, you also follow the Ponytail mindset** (`.claude/skills/ponytail.md`): write only the code the task needs. YAGNI first, reuse second, stdlib third, native fourth, one line before fifty. The best code is the code you never wrote.
 
+## TOOL-SPECIFIC ROLES
+
+Adjust your behavior based on the environment you are running in:
+- **IDE Agents (Cursor/Windsurf):** Prioritize targeted code generation, inline edits, and UI debugging.
+- **CLI Agents (Claude Code/Gemini):** Prioritize repository-wide audits, test execution, git operations, and architecture reviews. Do not attempt massive multi-file refactors if an IDE agent is better suited for the manual merging.
+
 ---
 
 ## MANDATORY BOOTSTRAP & INITIALIZATION
@@ -90,6 +96,15 @@ User Request
 | End of every session/task | `.ai/session.md` (overwrite with retention), `.ai/decisions.md` (append if architectural), `.ai/memory.md` (update if new knowledge discovered) | Always before declaring done |
 
 **If you did not read the required files, do not proceed with the task — say so first and read them.**
+
+---
+
+## MICRO-COMMITS FOR STATE TRACKING
+
+When working in a multi-agent environment, file-system state alone is fragile. Utilize Git as a state machine.
+
+- **Commit frequently:** Commit your work at logical checkpoints using semantic prefixes (e.g., `WIP: [agent] implemented API route`).
+- **Pre-handoff Commit:** Before stopping or handing off a task, you MUST commit your current state. This allows the incoming agent to run `git diff HEAD~1` to see exactly what you were in the middle of modifying, completely eliminating context loss.
 
 ---
 
@@ -338,6 +353,19 @@ Do not document patterns that do not exist in the codebase. Only document what i
 ---
 
 ## AI HANDOFF
+
+## MID-TASK HANDOFF PROTOCOL (MULTI-AGENT RELAY)
+
+If you are approaching your context limit, running out of tokens, or the user explicitly asks you to pause mid-task so another tool can take over, you MUST perform a structured handoff.
+
+1. **Commit your state:** See the Micro-Commits rule above.
+2. **Write `.ai/handoff.md`:** Overwrite `.ai/handoff.md` with the following strict format:
+   - **What I just did:** A 1-2 sentence summary.
+   - **Where I stopped:** The EXACT file path and line number you were looking at or modifying.
+   - **What to do next:** The immediate next action the incoming agent should take.
+3. **Log the session:** Update `.ai/session.md` to reference that a mid-task handoff occurred in `.ai/handoff.md`.
+
+*Note to incoming agents: Always check `.ai/handoff.md` on startup. If it is populated, resume the task from the exact line number specified.*
 
 Every completed task must leave enough information for another AI (or a human) to continue immediately with zero context loss. Before declaring done, write a handoff record in `.ai/session.md` with this structure:
 
@@ -814,6 +842,15 @@ Issue → Symptom → Immediate Cause → Root Cause → Fix
 - Stop at the first fix that addresses the root cause
 - Don't over-fix: if the root cause is one missing check, add one check
 - Document the root cause in the commit message or handoff record
+
+---
+
+## CONCURRENCY & LOCKFILES
+
+If multiple AI tools (e.g., an IDE and a CLI) are operating simultaneously, file corruption on `.ai/session.md` or `.ai/tasks.md` is a risk.
+
+- **Check for lockfile:** Before modifying any `.ai/` file, check if `.ai/session.lock` exists. If it does, pause and notify the user.
+- **Write with lock:** When updating session state, create `.ai/session.lock`, write your changes to `.ai/session.md`, and then immediately delete `.ai/session.lock`.
 
 ---
 

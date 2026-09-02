@@ -1,321 +1,90 @@
-# AI Workspace OS
+<div align="center">
+  <h1>🧠 OmniAgent OS</h1>
+  <p><strong>The ultimate multi-agent memory and behavior framework for modern software development.</strong></p>
 
-A framework for coordinating behavior rules and persistent memory across multiple AI tools (Claude Code, ChatGPT, Gemini, Codex, Cursor, Qwen, Copilot, etc.) in any project.
+  [![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
+  [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+  [![AI Compatible](https://img.shields.io/badge/AI-Cursor%20%7C%20Claude%20%7C%20Gemini%20%7C%20Codex-success.svg)](#)
 
-Drop `CLAUDE.md` + `.ai/` into any repository and every AI tool follows the same rules, shares the same memory, and never re-discovers what's already known.
+  <p>
+    Drop <code>CLAUDE.md</code> + <code>.ai/</code> into any repository, and instantly coordinate multiple AI tools (Cursor, Claude Code, Gemini CLI, OpenCode, Copilot) with a shared memory system. Stop re-teaching your AIs what they already know.
+  </p>
+</div>
 
 ---
 
-## Quick Start
+## ⚡ Why OmniAgent OS?
 
-### Option A: Bootstrap script (recommended)
+The biggest bottleneck in LLM-assisted development is **context loss**. AI agents constantly hallucinate on stale data or lose context when switching between tools (e.g., generating code in the Cursor IDE, then running tests with the Gemini CLI).
+
+**OmniAgent OS** solves this by separating AI behavior from project knowledge. It acts as a deterministic, persistent memory hierarchy that mathematically minimizes token bloat and maximizes context retention.
+
+### ✨ Key Capabilities
+- 🔄 **Multi-Agent Relay Handoffs:** Switch AIs mid-task without losing a single line of context.
+- 🧠 **Persistent Project Memory:** Accumulate technical debt ledgers, coding conventions, and known issues that persist across sessions.
+- 🎯 **Context Window Optimization:** Dynamic agent routing loads specialized skills *only* when triggered (e.g., SEO rules only load for SEO tasks).
+- 🛡️ **Zero Hallucination Freshness:** Built-in CI/CD and pre-commit hooks ensure your AI never trusts a stale memory.
+
+---
+
+## 🚀 Quick Start (Time to Value: 10 Seconds)
+
+Generate the framework in your target repository instantly using the bootstrap script:
 
 ```bash
-# Clone this repo, then run the bootstrap on any target project:
-python scripts/bootstrap-project.py --target ~/projects/my-app
-
-# Or run interactively (prompts for project name, stack, description):
-python scripts/bootstrap-project.py
+# Clone this repo, then scaffold the framework into your target project
+python scripts/bootstrap-project.py --target ~/projects/my-awesome-app
 ```
 
-This generates:
-
-```
-my-app/
-├── CLAUDE.md                   ← Behavior rules for AI tools
-├── .ai/
-│   ├── context.md              ← Project overview (name, stack, priorities filled in)
-│   ├── architecture.md         ← Architecture overview (tech stack table filled in)
-│   ├── memory.md               ← Persistent knowledge template (16 sections, ready to populate)
-│   ├── decisions.md            ← ADR log (append-only, ready to go)
-│   ├── session.md              ← (gitignored) Active session state
-│   └── tasks.md                ← (gitignored) Cross-session task tracking
-├── docs/                       ← Active task documentation
-└── .gitignore                  ← Updated with .ai/ session entries
-```
-
-> **Prerequisite:** Python 3.8+ is required for all scripts in this repository.
-
-### Option B: Manual copy
-
-Copy these **3 files** from this repository into your target project root:
-
-| File | What it does |
-|------|-------------|
-| `CLAUDE.md` | Behavior rules — how AI agents work on this project |
-| `.ai/memory.md` | Knowledge template — what agents know about the project |
-| `.ai/decisions.md` | ADR log — architectural decisions (append-only) |
-
-Then create `.ai/context.md` and `.ai/architecture.md` manually (2 lines each).
+*Don't want to use the script? Just manually copy `CLAUDE.md` and the `.ai/` folder into your project root.*
 
 ---
 
-## System Architecture
+## 🧩 How It Works (The Memory Hierarchy)
 
-The system uses a **deterministic memory hierarchy** to resolve context in order, preventing wasteful repository-wide scans:
-
-```
-User Request
-    │
-    ▼
-1. .ai/session.md          ← Most recent session activity, handoff notes
-    │
-    ▼
-2. .ai/memory.md           ← Persistent project knowledge (conventions, patterns, modules, issues)
-    │
-    ▼
-3. .ai/context.md           ← Project overview, scope, current priorities
-    │
-    ▼
-4. .ai/architecture.md      ← System architecture, layer boundaries, data flow
-    │
-    ▼
-5. .ai/decisions.md         ← Architectural Decision Record (append-only log)
-    │
-    ▼
-6. Relevant module files    ← Targeted reading (guided by .ai/memory.md module entries)
-    │
-    ▼
-7. Related implementation   ← Adjacent source files for implementation context
-    │
-    ▼
-8. Repository-wide scan     ← Last resort (explicitly discouraged)
-```
+OmniAgent forces all LLMs to adhere to a strict, 8-level cascading context resolution sequence, preventing wasteful repository-wide scans.
 
 ```mermaid
 graph TD
-    Request[User Request] --> Rules[CLAUDE.md Behavior Rules]
+    Request[User Request] --> Rules[CLAUDE.md Operating System]
     Rules --> Hierarchy[Memory Hierarchy<br/>session.md → memory.md<br/>→ context.md → architecture.md<br/>→ decisions.md → modules]
     Hierarchy --> Memory[.ai/ Shared Memory]
     Memory --> Action[Agent Execution]
-    Action --> Review[Engineering Review<br/>Architecture • Consistency<br/>Security • Performance<br/>Documentation]
-    Review --> Handoff[AI Handoff Record]
+    Action --> Handoff[Multi-Agent Handoff]
     Handoff --> MemoryUpdate[.ai/memory.md Update]
-    MemoryUpdate --> SessionUpdate[.ai/session.md Update]
 ```
 
 ---
 
-## Scripts
+## 🤖 Supported Ecosystem
 
-| Script | Purpose |
-|--------|---------|
-| `scripts/bootstrap-project.py` | Generate a complete CLAUDE.md + .ai/ for any project |
-| `scripts/check-memory-freshness.py` | Scan `.ai/memory.md` for stale entries (>30 days) |
-| `scripts/install-hooks.sh` | Install git hooks (pre-commit freshness check) |
-| `scripts/pre-commit` | Git pre-commit hook — runs freshness check on staged changes |
+OmniAgent OS is **tool-agnostic** and operates natively within standard markdown files (`.md`).
 
-### `bootstrap-project.py` — Project Scaffold Generator
+| Tool | Capability Profile |
+|------|--------------------|
+| **Cursor / Windsurf** | Excellent IDE-level generation and targeted inline edits. |
+| **Claude Code** | Powerful CLI execution, repository audits, and git operations. |
+| **Gemini CLI** | Deep reasoning, long-context window analysis, and script running. |
+| **OpenCode / Any CLI Agent** | Just prompt them to: *"Read and follow CLAUDE.md as your primary instruction set."* |
+| **GitHub Copilot** | Reads the root `CLAUDE.md` for baseline behavior. |
 
-```bash
-python scripts/bootstrap-project.py                           # Interactive (prompts you)
-python scripts/bootstrap-project.py --target ~/projects/my-app  
-python scripts/bootstrap-project.py --name MyApp --desc "..." --non-interactive
-python scripts/bootstrap-project.py --dry-run --name Test --non-interactive
-```
+---
 
-**Flags:**
+## 🔒 Built for Production
 
-| Flag | Default | Description |
-|------|---------|-------------|
-| `--target DIR` | `.` (current dir) | Where to create the project scaffold |
-| `--name NAME` | (prompted) | Project name |
-| `--desc DESC` | (prompted) | One-line project description |
-| `--stack STACK` | (prompted) | Tech stack (e.g. "React, Node.js, PostgreSQL") |
-| `--priority PRIO` | "Initial project setup" | Current development priority |
-| `--non-interactive` | off | Skip prompts, use flags or defaults |
-| `--dry-run` | off | Preview what would be created without writing |
-
-### `check-memory-freshness.py` — Memory Freshness Checker
+### Memory Freshness Checker
+Never let your AI drift. Add our Git hooks to strictly enforce memory freshness:
 
 ```bash
-python scripts/check-memory-freshness.py                      # Basic check
-python scripts/check-memory-freshness.py --ci                 # Exit 1 if stale (CI mode)
-python scripts/check-memory-freshness.py --fix                # Auto-tag stale sections
-python scripts/check-memory-freshness.py --dry-run            # Preview without writing
-python scripts/check-memory-freshness.py --json               # Machine-readable output
-python scripts/check-memory-freshness.py --days 60            # Custom staleness threshold
-```
-
-**Flags:**
-
-| Flag | Default | Description |
-|------|---------|-------------|
-| `--days N` | 30 | Staleness threshold in days |
-| `--path PATH` | `.ai/memory.md` | Path to memory.md file |
-| `--ci` | off | Exit code 1 if stale entries found |
-| `--fix` | off | Auto-tag stale sections with UNKNOWN + Stale Since |
-| `--dry-run` | off | Preview --fix output without writing |
-| `--verbose` | off | Show all sections including fresh ones |
-| `--json` | off | Output results as JSON |
-| `--ref-date DATE` | today | Reference date for testing reproducibility |
-
-### Git Hooks
-
-```bash
-# Install the pre-commit hook (runs freshness check on staged .ai/memory.md changes):
+# Installs a pre-commit hook that aborts if .ai/memory.md is stale
 bash scripts/install-hooks.sh
-
-# Install for all projects/ subdirectories:
-bash scripts/install-hooks.sh --all
-
-# List available hooks:
-bash scripts/install-hooks.sh --list
-
-# Remove installed hooks (restores backups if any):
-bash scripts/install-hooks.sh --uninstall
 ```
 
-The pre-commit hook:
-- Only fires when `.ai/memory.md` has staged changes
-- Aborts the commit if stale entries are found
-- Bypass with `git commit --no-verify`
+### Continuous Integration
+Integrate `python scripts/check-memory-freshness.py --ci` directly into your GitHub Actions workflow (example provided in `.github/workflows`).
 
 ---
 
-## Key Features
-
-- **Memory Hierarchy:** Deterministic 8-level search order prevents unnecessary repository scanning.
-- **Persistent Project Memory:** `.ai/memory.md` accumulates conventions, patterns, modules, issues, and assumptions across sessions.
-- **Pattern Library:** Reusable engineering patterns documented for immediate reuse.
-- **Module Knowledge:** Each major module records purpose, entry points, dependencies, and limitations.
-- **Agent Routing:** Load specialized skills only when task triggers match — saves tokens per session.
-- **Confidence Labeling:** FACT / INFERENCE / UNKNOWN tags prevent agents from presenting guesses as facts.
-- **AI Handoff Protocol:** Every completed task leaves a structured handoff record for zero-context continuation.
-- **Memory Freshness:** Entries carry verification metadata; stale entries are flagged and auto-taggable.
-- **Engineering Review:** 6-axis review (architecture, consistency, maintainability, security, performance, documentation) before task completion.
-- **Self-Learning:** Knowledge accumulates across the project lifetime — never re-discover what's already known.
-- **Bootstrap Script:** Generate a complete project scaffold in one command.
-- **Pre-commit Hook:** Prevent stale memory from being committed.
-- **CI Integration:** GitHub Actions workflow + CLI flags for any CI system.
-
----
-
-## Agent Routing
-
-Do not load every rule for every task. `.claude/skills/` contains focused guidance loaded only when task triggers match:
-
-| Skill | Triggers | Purpose |
-|-------|----------|---------|
-| `security.md` | auth, api, secret, token, payment, admin | Security audit and hardening |
-| `optimization.md` | performance, slow, bundle, caching, query | Performance profiling and optimization |
-| `ui-design.md` | design, layout, component, responsive, mobile | UI design audit and anti-pattern fixes |
-| `accessibility.md` | accessibility, wcag, keyboard, screen reader | WCAG compliance and accessibility remediation |
-| `seo-metadata.md` | seo, metadata, og, structured-data | SEO metadata audit (titles, OG, schema) |
-| `seo-crawlability.md` | sitemap, robots, crawlability | SEO crawlability audit (sitemap, robots.txt) |
-| `engineering-standards.md` | architecture, refactor, standards, conventions | Senior engineering governance |
-| `persistence.md` | memory, freshness, stale, pattern-library | Memory maintenance and freshness checking |
-| `bug-hunting.md` | bug, crash, race-condition, null, edge-case | Systematic bug detection |
-| `state-management.md` | state, context, zustand, redux, prop-drilling | State management audit |
-| `error-recovery.md` | error-handling, retry, rollback, api-failure | Error recovery and resilience |
-| `observability.md` | logging, monitoring, tracing, metrics | Observability and incident readiness |
-| `testing.md` | test, coverage, unit, integration, e2e | Testing audit and coverage |
-| `saas-logic.md` | payment, subscription, billing, trial | SaaS business logic audit |
-| `scalability.md` | scale, bottleneck, horizontal, caching | Scalability and capacity planning |
-| `ponytail.md` | **ALWAYS ON** (coding tasks) | Lazy senior dev — YAGNI, stdlib first, shortest path |
-| `ponytail-review.md` | ponytail-review, over-engineering | Review diff for over-engineering |
-| `ponytail-audit.md` | ponytail-audit, find bloat | Audit whole repo for over-engineering |
-| `ponytail-debt.md` | ponytail-debt, shortcuts | Harvest deferred shortcuts into ledger |
-| `ponytail-gain.md` | ponytail-gain, impact | Show measured impact scoreboard |
-| `ponytail-help.md` | ponytail-help | Quick reference for all commands |
-| `ux-audit.md` | ux-audit, heuristic-evaluation, nielsen | Heuristic UX audit from screenshots (16 frameworks) |
-| `ui-ux-runtime-audit.md` | audit-ui-ux, lighthouse-audit, a11y-audit | Playwright + Lighthouse + axe-core runtime audit |
-| `ai-code-audit.md` | ai-code-audit, dead-code, hallucinated | AI-generated code issue detection |
-
-See the `AGENT ROUTING SYSTEM` section in `CLAUDE.md` for trigger details.
-
----
-
-## Repository Structure
-
-```
-ai-workspace-os/
-├── CLAUDE.md                          ← Standalone project template (copy to any repo)
-├── CLAUDE-PROJECT-TEMPLATE.md         ← How to bootstrap a new project
-├── AGENTS.md                          ← Cross-tool entry point for non-Claude agents
-├── .ai/
-│   ├── context.md                     ← Project overview (generic template)
-│   ├── architecture.md                ← Architecture overview (generic template)
-│   ├── memory.md                      ← Persistent project knowledge (16-section template)
-│   ├── decisions.md                   ← ADR log (append-only)
-│   ├── handoff.md                     ← Session handoff record
-│   ├── session.md                     ← Active session state (gitignored)
-│   └── tasks.md                       ← Cross-session task tracking (gitignored)
-├── .claude/skills/
-│   ├── security.md                    ← Security audit and hardening
-│   ├── optimization.md                ← Performance optimization (incl. deletion-first, backlog)
-│   ├── ui-design.md                   ← UI design audit, anti-patterns, enterprise design
-│   ├── accessibility.md               ← WCAG compliance and accessibility
-│   ├── seo-metadata.md                ← SEO metadata audit
-│   ├── seo-crawlability.md            ← SEO crawlability audit
-│   ├── engineering-standards.md       ← Senior engineering governance
-│   ├── persistence.md                 ← Memory maintenance and freshness
-│   ├── bug-hunting.md                 ← Systematic bug detection
-│   ├── state-management.md            ← State management audit
-│   ├── error-recovery.md              ← Error recovery and resilience
-│   ├── observability.md               ← Observability and incident readiness
-│   ├── testing.md                     ← Testing audit and coverage
-│   ├── saas-logic.md                  ← SaaS business logic audit
-│   ├── scalability.md                 ← Scalability and capacity planning
-│   ├── ponytail.md                    ← Lazy senior dev (ALWAYS ON for coding)
-│   ├── ponytail-review.md             ← Review for over-engineering
-│   ├── ponytail-audit.md              ← Audit repo for over-engineering
-│   ├── ponytail-debt.md               ← Harvest deferred shortcuts
-│   ├── ponytail-gain.md               ← Show impact scoreboard
-│   ├── ponytail-help.md               ← Quick reference
-│   ├── ux-audit.md                    ← Heuristic UX audit (16 frameworks)
-│   ├── ui-ux-runtime-audit.md         ← Playwright + Lighthouse runtime audit
-│   └── ai-code-audit.md               ← AI-generated code issue detection
-├── scripts/
-│   ├── bootstrap-project.py           ← Generate scaffold for any project
-│   ├── check-memory-freshness.py      ← Scan memory.md for stale entries
-│   ├── install-hooks.sh               ← Install git hooks
-│   └── pre-commit                     ← Pre-commit hook script
-├── .github/workflows/
-│   └── memory-freshness.yml           ← GitHub Actions: weekly freshness check
-└── README.md
-```
-
----
-
-## File Quick Reference
-
-| File | Purpose | Read On | Update Pattern |
-|------|---------|---------|----------------|
-| `CLAUDE.md` | Behavior rules for AI tools | Every session start | Rare — update when workflow changes |
-| `.ai/session.md` | Active session state, handoff records | Every task | Overwrite per task (keep last handoff) |
-| `.ai/memory.md` | Persistent project knowledge | Every task | Overwrite per section |
-| `.ai/context.md` | Project overview, scope, priorities | Every task | Overwrite when changed |
-| `.ai/architecture.md` | System architecture, boundaries, data flow | Before touching project files | Overwrite when invalidated |
-| `.ai/decisions.md` | Architectural Decision Record | Before contradicting or making ADR | Append only |
-| `.ai/tasks.md` | Cross-session task tracking | When tasks span sessions | Overwrite |
-
----
-
-## .gitignore
-
-Add these lines to any project using this system:
-
-```gitignore
-# AI Workspace OS — ephemeral session state
-.ai/session.md
-.ai/tasks.md
-```
-
-The bootstrap script does this automatically.
-
----
-
-## CI Integration
-
-A GitHub Actions workflow is provided at `.github/workflows/memory-freshness.yml` that:
-
-- Runs on push/PR to `main` affecting `.ai/memory.md`
-- Runs weekly on schedule (Mondays 09:00 UTC)
-- Fails the pipeline if stale entries are detected
-- Uploads `memory.md` as artifact on failure
-
-```bash
-# Or run manually in any CI system:
-python scripts/check-memory-freshness.py --ci
-```
+<div align="center">
+  <p>Built with ❤️ for the future of AI-assisted Engineering.</p>
+</div>
