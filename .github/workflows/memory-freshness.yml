@@ -1,0 +1,57 @@
+name: Memory Freshness
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".ai/memory.md"
+      - "scripts/check-memory-freshness.py"
+  pull_request:
+    branches: [main]
+    paths:
+      - ".ai/memory.md"
+      - "scripts/check-memory-freshness.py"
+  schedule:
+    # Weekly check: every Monday at 09:00 UTC
+    - cron: "0 9 * * 1"
+  workflow_dispatch:
+    # Allow manual trigger from GitHub UI
+
+permissions:
+  contents: read
+
+jobs:
+  check-freshness:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run freshness check
+        id: check
+        run: |
+          python scripts/check-memory-freshness.py \
+            --path ".ai/memory.md" \
+            --days 30 \
+            --ci \
+            --verbose
+        continue-on-error: true
+
+      - name: Upload memory.md artifact (only on failure)
+        if: steps.check.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: memory-freshness-report
+          path: .ai/memory.md
+          retention-days: 7
+
+      - name: Fail if stale entries found
+        if: steps.check.outcome == 'failure'
+        run: |
+          echo "❌ Stale entries found in .ai/memory.md. Run 'python scripts/check-memory-freshness.py --fix' to auto-tag them, then review and update the affected sections."
+          exit 1

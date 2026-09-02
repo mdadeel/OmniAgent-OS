@@ -1,0 +1,301 @@
+# Project Memory
+
+> **Purpose:** Persistent project knowledge that accumulates across sessions and AI tools.
+> **Freshness:** Each section carries verification metadata. Stale entries are flagged.
+> **Confidence tags:** FACT | INFERENCE | UNKNOWN (see CLAUDE.md Confidence Labeling)
+
+---
+
+## Project Summary
+
+AI Workspace OS — a framework for coordinating behavior rules and persistent memory across multiple AI tools (Claude Code, ChatGPT, Gemini, Codex, Cursor, etc.) in any project. Drop `CLAUDE.md` + `.ai/` into any repository and every AI tool follows the same rules, shares the same memory, and never re-discovers what's already known.
+
+*Last Updated:* 2026-09-02
+*Confidence:* FACT
+*Verified By:* Buffy (Freebuff)
+
+---
+
+## Architecture Summary
+
+Single-file behavior spec (`CLAUDE.md`) copied into each project. `.ai/` directory provides 7-file memory system (context, architecture, decisions, memory, handoff, session, tasks). `.claude/skills/` provides agent routing with 15 focused skills loaded on trigger keywords. `scripts/` provides automation (bootstrap, freshness checker, git hooks). `.github/workflows/` provides CI integration.
+
+*Last Updated:* 2026-09-02
+*Confidence:* FACT
+*Verified By:* Buffy (Freebuff)
+
+---
+
+## Business Domains
+
+| Domain | Description | Key Module(s) |
+|--------|-------------|---------------|
+| Agent Behavior | How AI tools behave on projects | `CLAUDE.md` |
+| Project Memory | Persistent knowledge across sessions | `.ai/memory.md` |
+| Agent Routing | Load skills only when triggered | `.claude/skills/` |
+| Automation | Bootstrap, freshness, hooks | `scripts/` |
+| CI/CD | GitHub Actions freshness check | `.github/workflows/` |
+
+*Last Updated:* 2026-09-02
+*Confidence:* FACT
+
+---
+
+## Coding Conventions
+
+- Markdown-only for all `.ai/` and skill files (no YAML/JSON for content)
+- Skills use YAML frontmatter (`---` delimited) with `name` and `description`
+- ADR format: `## YYYY-MM-DD: Title` with Decision/Why/Alternatives/Status/Consequences
+- Task format: `docs/tasks/TASK-XXX.md` with Status/Goal/Files/Plan/Progress/Blockers/Results
+- Bootstrap script: Python 3.8+, stdlib only, no external dependencies
+- Freshness checker: Python 3.8+, stdlib only, supports both `*italic*` and `**bold**` metadata
+
+*Last Updated:* 2026-09-02
+*Confidence:* FACT
+
+### Naming Conventions
+
+- Files: kebab-case for scripts and skills, PascalCase for markdown templates
+- Functions: snake_case (Python)
+- Constants: UPPER_SNAKE_CASE (Python)
+
+### File Organization
+
+```
+ai-workspace-os/
+├── CLAUDE.md                    ← Behavior spec (portable)
+├── .ai/                         ← Memory system
+├── .claude/skills/              ← 15 focused skills
+├── scripts/                     ← Automation
+└── .github/workflows/           ← CI
+```
+
+---
+
+## Discovered Patterns
+
+*Last Updated:* 2026-09-02
+*Confidence:* FACT
+
+| Pattern | Purpose | First Used | File Reference |
+|---------|---------|------------|----------------|
+| Agent Routing | Load skills only on trigger keywords | 2026-09-01 | `CLAUDE.md` (AGENT ROUTING SYSTEM) |
+| Memory Hierarchy | 8-level deterministic search order | 2026-07-10 | `CLAUDE.md` (MEMORY HIERARCHY) |
+| Confidence Labeling | FACT/INFERENCE/UNKNOWN tagging | 2026-07-15 | `CLAUDE.md` (CONFIDENCE LABELING) |
+| Freshness Metadata | Last Updated + Verified Commit + Confidence | 2026-07-15 | `CLAUDE.md` (MEMORY FRESHNESS RULES) |
+| Append-Only ADRs | Never delete, mark superseded | 2026-07-10 | `.ai/decisions.md` |
+
+---
+
+## Authentication Flow
+
+*Last Updated:* 2026-09-02
+*Confidence:* UNKNOWN — no auth in this project (template repo, not an app)
+
+N/A — this is a template/tooling repository, not a user-facing application. No authentication system exists.
+
+---
+
+## API Conventions
+
+*Last Updated:* 2026-09-02
+*Confidence:* UNKNOWN — no API in this project
+
+N/A — this is a template/tooling repository. No API endpoints exist.
+
+---
+
+## UI Conventions
+
+*Last Updated:* 2026-09-02
+*Confidence:* UNKNOWN — no UI in this project
+
+N/A — this is a template/tooling repository. No UI exists.
+
+---
+
+## Backend Conventions
+
+*Last Updated:* 2026-09-02
+*Confidence:* FACT
+
+- Python scripts use stdlib only (no pip dependencies)
+- Scripts use `argparse` for CLI, `pathlib` for file operations
+- Scripts use color output with tty detection
+- Scripts use `sys.exit()` for exit codes
+
+---
+
+## Important Modules
+
+| Module | Purpose | Entry Points | Dependencies | Key Files |
+|--------|---------|--------------|--------------|-----------|
+| CLAUDE.md | Behavior spec (portable, copied per project) | Read at session start | None | `CLAUDE.md` |
+| Skills | Agent routing guidance (15 skills, loaded on trigger) | Loaded by routing table | CLAUDE.md | `.claude/skills/*.md` |
+| Scripts | Automation (bootstrap, freshness, hooks) | CLI invocation | Python 3.8+ | `scripts/*` |
+| Memory | Project knowledge persistence | Read at session start | None | `.ai/memory.md` |
+| CI | GitHub Actions freshness check | Push/PR/schedule | Python 3.8+ | `.github/workflows/memory-freshness.yml` |
+
+*Last Updated:* 2026-09-02
+*Confidence:* FACT
+
+### Module: Skills (15 files)
+
+**Purpose:** Focused guidance loaded only when task triggers match, saving tokens per session.
+
+**Entry Points:** CLAUDE.md routing table triggers
+
+**Dependencies:** None (standalone markdown files)
+
+**Public APIs:** Each skill has YAML frontmatter with `name` and `description`
+
+**Key Files:**
+- `security.md` — Secrets, auth, injection, uploads, API, headers
+- `optimization.md` — Profiling, bundles, caching, N+1, deletion-first, backlog
+- `ui-design.md` — Anti-patterns, visual hierarchy, enterprise design, responsive
+- `accessibility.md` — WCAG 2.1 AA, keyboard, screen reader, ARIA
+- `seo-metadata.md` — Titles, OG, structured data, canonical URLs
+- `seo-crawlability.md` — Sitemap, robots.txt, llms.txt, crawl budget
+- `engineering-standards.md` — Discovery, consistency, ADRs, blast radius, review
+- `persistence.md` — Freshness checking, pattern library, module knowledge
+- `bug-hunting.md` — Race conditions, async bugs, null refs, edge cases
+- `state-management.md` — Duplicate state, prop drilling, stale cache, sync
+- `error-recovery.md` — API failures, retry, rollback, stuck scenarios
+- `observability.md` — Logging, monitoring, tracing, metrics, audit logs
+- `testing.md` — Coverage, unit/integration/E2E, mocking, high-risk areas
+- `saas-logic.md` — Payments, subscriptions, billing, trial, onboarding
+- `scalability.md` — Bottlenecks, horizontal scaling, caching, capacity
+
+**Known Limitations:** Skills are markdown-only, no executable validation
+
+**Implementation Patterns Used:** YAML frontmatter for metadata, trigger-based routing
+
+---
+
+## Reusable Implementation Patterns
+
+*Last Updated:* 2026-09-02
+*Confidence:* FACT
+
+### Pattern: Agent Routing
+
+**Purpose:** Load specialized guidance only when task triggers match, saving tokens per session.
+
+**When to use:** When the project has multiple specialized knowledge domains that shouldn't all be loaded for every task.
+
+**Implementation sketch:**
+```markdown
+## AGENT ROUTING SYSTEM
+### Security Tasks
+Load: `.claude/skills/security.md`
+Triggers: auth, api, secret, token, payment
+```
+
+**File references:** `CLAUDE.md` (AGENT ROUTING SYSTEM section)
+
+**Confidence:** FACT
+
+### Pattern: Freshness Metadata
+
+**Purpose:** Track when knowledge was last verified and prevent stale information from being trusted.
+
+**When to use:** On every entry in `.ai/memory.md` that records project knowledge.
+
+**Implementation sketch:**
+```markdown
+*Last Updated:* YYYY-MM-DD
+*Confidence:* FACT | INFERENCE | UNKNOWN
+*Verified By:* [Agent/Tool Name]
+```
+
+**File references:** `CLAUDE.md` (MEMORY FRESHNESS RULES), `scripts/check-memory-freshness.py`
+
+**Confidence:** FACT
+
+---
+
+## Known Issues
+
+| Issue | Area | Status | Discovered |
+|-------|------|--------|------------|
+| AGENTS.md in claude/ still references old structure | Docs | OPEN | 2026-09-02 |
+| codebase-audit.md was deleted but still referenced in old decisions | Docs | OPEN | 2026-09-02 |
+
+*Last Updated:* 2026-09-02
+*Confidence:* FACT
+
+---
+
+## Technical Debt
+
+| Area | Description | Priority |
+|------|-------------|----------|
+| AGENTS.md (claude/) | Needs memory.md reference added | LOW |
+| Deep-research-report.md was project-specific | Already deleted, no action needed | DONE |
+
+*Last Updated:* 2026-09-02
+*Confidence:* FACT
+
+---
+
+## Discovered Assumptions
+
+| Assumption | Source | Confidence | Last Verified |
+|------------|--------|------------|---------------|
+| Python 3.8+ available on target systems | Scripts use f-strings, typing | FACT | 2026-09-02 |
+| Markdown is human-editable without parsers | Core design decision | FACT | 2026-07-10 |
+| YAML frontmatter is widely supported by tools | Skill metadata format | FACT | 2026-09-01 |
+
+*Last Updated:* 2026-09-02
+
+---
+
+## Things Already Explored
+
+| Approach | Area | Tried | Result | Why Rejected |
+|----------|------|-------|--------|--------------|
+| JSON for .ai/ files | Memory format | 2026-07-10 | Works but less readable | Markdown is human-editable without parsers |
+| Single CLAUDE.md with everything | Architecture | 2026-07-10 | Too large, mixes concerns | Behavior and knowledge should separate |
+| 16-file audit folder system | Audit docs | 2026-09-02 | Documented in codebase-audit.md | Contradicts anti-sprawl philosophy, deleted |
+| Monolithic skills (500-line files) | Skill design | 2026-09-01 | Loaded unnecessary rules | Refactored into 15 focused skills |
+
+*Last Updated:* 2026-09-02
+*Confidence:* FACT
+
+---
+
+## Things Intentionally Not Explored
+
+| Skip | Area | Rationale | When Reconsidered |
+|------|------|-----------|-------------------|
+| Executable skill validation | Testing | No testing framework for markdown skills yet | When skill count exceeds 20 |
+| Multi-language support | i18n | English-only is sufficient for now | When non-English users need support |
+| Skill versioning | Versioning | Skills evolve with the project | When breaking changes are needed |
+
+*Last Updated:* 2026-09-02
+*Confidence:* FACT
+
+---
+
+## Tool Compatibility Notes
+
+*Last Updated:* 2026-09-02
+*Confidence:* FACT
+
+- **Claude Code:** Full support (CLAUDE.md native)
+- **Cursor:** Supports via .cursorrules or CLAUDE.md
+- **Windsurf:** Supports CLAUDE.md
+- **Gemini CLI:** Supports AGENTS.md convention
+- **Codex:** Supports CLAUDE.md
+- **Copilot:** Limited — reads CLAUDE.md but doesn't enforce routing
+
+---
+
+<!--
+Maintenance Rules:
+1. Update metadata (Last Updated, Confidence) on every change.
+2. Code wins over memory — if code contradicts memory, update memory.
+3. Append new entries, do not delete old ones unless they are confirmed wrong.
+4. Tag stale entries (>30 days without verification) as UNKNOWN.
+5. Cross-reference with .ai/decisions.md for architectural decisions.
+-->
