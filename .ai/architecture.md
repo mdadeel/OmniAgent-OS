@@ -1,44 +1,41 @@
-# Project Architecture
+# Workspace Architecture
 
 ## System Overview
 
-<!-- High-level description of what this project does, its architecture style, and major components. -->
-
-## Tech Stack
-
-| Layer | Technology | Purpose |
-|-------|------------|---------|
-| Frontend | <!-- Framework --> | <!-- Role --> |
-| Backend | <!-- Framework --> | <!-- Role --> |
-| Database | <!-- Technology --> | <!-- Role --> |
-| Infra | <!-- Platform --> | <!-- Role --> |
+This workspace root contains the **Layer 1** behavior rules (`CLAUDE.md`) and **Layer 2** shared knowledge (`.ai/`) for a multi-tool AI development environment. Individual projects live as siblings under `projects/` and each may have its own `.ai/` directory for project-specific knowledge.
 
 ## Key Boundaries
 
-| Layer | Location | Purpose |
-|-------|----------|---------|
-| <!-- API | Presentation | Handles HTTP requests --> | <!-- Controllers/, routes/ --> | <!-- Entry point --> |
-| <!-- Service | Business Logic | Domain rules, orchestration --> | <!-- Services/ --> | <!-- Core logic --> |
-| <!-- Data | Persistence | Database access, repositories --> | <!-- Repositories/, models/ --> | <!-- Data access --> |
+| Layer | Location | Purpose | Mutability |
+|-------|----------|---------|------------|
+| Layer 1 (Behavior) | `CLAUDE.md` | How any agent behaves on any task | Rarely — only when workflow changes |
+| Layer 2 (Knowledge) | `.ai/*.md` | What is true about this workspace/projects | Per-file triggers (see CLAUDE.md) |
+| Project Layer | `projects/<name>/.ai/` | Project-specific architecture/decisions | Same triggers, scoped to project |
 
 ## Data Flow
 
-<!-- Describe the request/response flow through the system. Include a diagram if helpful. -->
-
 ```
-[Client] → [API Gateway] → [Controller] → [Service] → [Repository] → [Database]
+User request → Agent reads CLAUDE.md → Loads required .ai/ files per triggers
+    → Understands context → Plans in .ai/session.md → Implements
+    → Validates → Self-critiques → Updates .ai/ files per ownership rules
 ```
 
-## Module Structure
+## What NOT to Touch Without Asking
 
-<!-- List major modules and their responsibilities. This should grow as the codebase grows. -->
+- `CLAUDE.md` — Changing behavior rules affects all tools/projects. Requires explicit approval.
+- `.ai/decisions.md` — Append-only. Never delete or rewrite entries.
+- Other projects' `.ai/` directories — Each project owns its knowledge.
 
-| Module | Responsibility | Key Files |
-|--------|---------------|-----------|
-| <!-- Auth --> | <!-- Authn/z, sessions --> | <!-- auth/ --> |
-| <!-- Users --> | <!-- User management --> | <!-- users/ --> |
-| <!-- Core domain --> | <!-- Business logic --> | <!-- core/ --> |
+## Per-Project Architecture
+
+When a project is created under `projects/<name>/`, it should have:
+- `projects/<name>/.ai/architecture.md` — System overview, boundaries, data flow
+- `projects/<name>/.ai/decisions.md` — Project-specific ADR log
+- `projects/<name>/.ai/session.md` — Current session state
+- `projects/<name>/.ai/tasks.md` — Cross-session task tracking
+- `projects/<name>/.ai/context.md` — Project index (optional, for complex projects)
 
 ---
 
-*Update this file when the architecture changes — new subsystems, layer changes, or data flow modifications. Hard requirement of finishing any task that modifies architecture.*
+*Updated when agent's own changes invalidate what's written here. Hard requirement of finishing the task.*
+

@@ -1,16 +1,15 @@
-# Project Context
+# Workspace Context
 
-**Project:** [Your Project Name] — [One-sentence description]
+**Workspace:** `/home/adeel/Documents/claude` — Shared development workspace for multi-tool AI coding (Claude Code, Cursor, Windsurf, Gemini CLI, Codex).
 
-**Tech Stack:** [Languages, frameworks, databases, key libraries]
+**Projects in this workspace:**
+- None yet — projects will be added as subdirectories under `projects/`
 
-**Current Priority:** [What the team is actively working on]
+**Current top priority:** Establish the two-layer AI-agent operating system (this CLAUDE.md + .ai/ directory) so all tools share behavior rules and project knowledge.
 
-**Key Links:**
-- [Link to docs]
-- [Link to design files]
-- [Link to project board]
+**Project links:** Each project gets its own architecture notes at `projects/<name>/.ai/architecture.md` when created. This file only indexes them.
 
 ---
 
-*Update this file when the project scope, priorities, or tech stack changes. Target: under 300 words.*
+*Update this file when a new project is added or the workspace-level priority shifts. Target: under 300 words.*
+

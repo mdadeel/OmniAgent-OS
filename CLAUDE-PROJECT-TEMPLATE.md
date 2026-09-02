@@ -51,3 +51,4 @@ cp -r <os-repo>/.github/ <your-project>/.github/
 ## 5. Start Working
 
 Agents read `CLAUDE.md`, then load `.ai/` per the startup sequence on every session. At the end of each task they update `.ai/session.md`, `.ai/handoff.md`, and `.ai/memory.md` so the next session (or a different AI entirely) can continue with zero context loss.
+
