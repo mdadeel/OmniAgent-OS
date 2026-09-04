@@ -19,3 +19,4 @@ temp/
 .gemini/
 .ai/session.md
 .ai/tasks.md
+.worktrees/
