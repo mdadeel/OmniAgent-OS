@@ -191,7 +191,7 @@ Load: `.claude/skills/security.md`
 Triggers: auth, api, secret, token, payment
 ```
 
-**File references:** `CLAUDE.md` (AGENT ROUTING SYSTEM section)
+**File references:** slim `CLAUDE.md` (ROUTING)
 
 **Confidence:** FACT
 
@@ -208,7 +208,7 @@ Triggers: auth, api, secret, token, payment
 *Verified By:* [Agent/Tool Name]
 ```
 
-**File references:** `CLAUDE.md` (MEMORY FRESHNESS RULES), `scripts/check-memory-freshness.py`
+**File references:** `.claude/skills/persistence.md`, `scripts/check-memory-freshness.py`
 
 **Confidence:** FACT
 
