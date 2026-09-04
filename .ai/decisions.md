@@ -46,4 +46,22 @@ Append-only. Never delete entries — mark superseded instead.
 
 ---
 
+## 2026-09-04: Slim CLAUDE.md to pointers (<150 lines)
+
+**Decision:** Shrink `CLAUDE.md` from 907 lines to <150 by deleting bodies already owned by `.claude/skills/` and keeping 1-line routing pointers.
+
+**Why:** 38KB always-loaded context taxes every session; context-engineering guidance caps focused context and keeps rules files to stack/commands/conventions/boundaries. Skills already own the details (verified Task 1 greps).
+
+**Alternatives Considered:**
+1. Keep 907 lines — rejected: every trivial task pays full cost, drift risk between duplicates.
+2. Split into multiple CLAUDE*.md includes — rejected: no include mechanism across all tools; routing table already solves it.
+
+**Status:** ACTIVE
+
+**Consequences:**
+- `CLAUDE.md` rarely changes; detail edits go to the owning skill.
+- Freshness checker + routing table are the contract; keep them green.
+
+---
+
 *Append new entries above this line. Never delete — mark SUPERSEDED instead.*

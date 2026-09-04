@@ -74,15 +74,15 @@ ai-workspace-os/
 
 ## Discovered Patterns
 
-*Last Updated:* 2026-09-02
+*Last Updated:* 2026-09-04
 *Confidence:* FACT
 
 | Pattern | Purpose | First Used | File Reference |
 |---------|---------|------------|----------------|
-| Agent Routing | Load skills only on trigger keywords | 2026-09-01 | `CLAUDE.md` (AGENT ROUTING SYSTEM) |
-| Memory Hierarchy | 8-level deterministic search order | 2026-07-10 | `CLAUDE.md` (MEMORY HIERARCHY) |
-| Confidence Labeling | FACT/INFERENCE/UNKNOWN tagging | 2026-07-15 | `CLAUDE.md` (CONFIDENCE LABELING) |
-| Freshness Metadata | Last Updated + Verified Commit + Confidence | 2026-07-15 | `CLAUDE.md` (MEMORY FRESHNESS RULES) |
+| Agent Routing | Load skills only on trigger keywords | 2026-09-01 | slim `CLAUDE.md` (ROUTING) + targeted skill |
+| Memory Hierarchy | 8-level deterministic search order | 2026-07-10 | slim `CLAUDE.md` (WORKFLOW hierarchy bullet) |
+| Confidence Labeling | FACT/INFERENCE/UNKNOWN tagging | 2026-07-15 | slim `CLAUDE.md` (WORKFLOW claims line) |
+| Freshness Metadata | Last Updated + Verified Commit + Confidence | 2026-07-15 | `.claude/skills/persistence.md` |
 | Append-Only ADRs | Never delete, mark superseded | 2026-07-10 | `.ai/decisions.md` |
 
 ---
@@ -220,8 +220,9 @@ Triggers: auth, api, secret, token, payment
 |-------|------|--------|------------|
 | AGENTS.md in claude/ still references old structure | Docs | OPEN | 2026-09-02 |
 | codebase-audit.md was deleted but still referenced in old decisions | Docs | OPEN | 2026-09-02 |
+| CLAUDE.md size | Slimmed 2026-09-04 (907→63 lines), details in skills | DONE | 2026-09-04 |
 
-*Last Updated:* 2026-09-02
+*Last Updated:* 2026-09-04
 *Confidence:* FACT
 
 ---
@@ -232,8 +233,9 @@ Triggers: auth, api, secret, token, payment
 |------|-------------|----------|
 | AGENTS.md (claude/) | Needs memory.md reference added | LOW |
 | Deep-research-report.md was project-specific | Already deleted, no action needed | DONE |
+| CLAUDE.md | Slimmed 2026-09-04, details live in skills | DONE |
 
-*Last Updated:* 2026-09-02
+*Last Updated:* 2026-09-04
 *Confidence:* FACT
 
 ---
