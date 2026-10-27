@@ -48,6 +48,9 @@ Commit it — an ignored session file means handoffs vanish for everyone else.
 - Logos generated and normalised to 512×512 in `docs/marketplace/logos/`, checked at 96px
 - Paste-ready text for every submission field, including install prompts, in
   `docs/marketplace/submission-form.md`
+- Categories, tags, use cases, permissions and 700+ char demo results (summary → deliverable →
+  next steps) in `docs/marketplace/form-fields.md`. Demo result lengths: 2,056 / 1,931 / 1,794
+  chars — the form caps that field at 2,000, so the audit one was trimmed twice.
 
 **Files touched:**
 - `skills-market/**` — the packaged product, licences, `dist/` build output
