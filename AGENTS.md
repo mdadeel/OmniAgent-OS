@@ -2,9 +2,9 @@
 
 This project runs the **AI Workspace OS**.
 
-Before any action, read `CLAUDE.md`, then load the `.ai/` files in its startup sequence (context, architecture, decisions, memory, session, handoff). At the end of a task, update `.ai/session.md`, `.ai/handoff.md`, and `.ai/memory.md` with any new knowledge.
+Before any action, read `CLAUDE.md`, then load the `.ai/` files in its startup sequence (context, architecture, decisions, memory, session, handoff). At the end of a task, update `.ai/session.md` and `.ai/memory.md` with any new knowledge.
 
-The memory (`/.ai/`) and task docs (`docs/tasks/`) are tool-agnostic plain markdown that carry the project state across agents. `CLAUDE.md` is the authoritative behavior spec for agents that honor it; otherwise follow its startup and continuity protocol directly here.
+The memory (`/.ai/`) is tool-agnostic plain markdown that carries the project state across agents. `CLAUDE.md` is the authoritative behavior spec for agents that honor it; otherwise follow its startup and continuity protocol directly here.
 
 ---
 

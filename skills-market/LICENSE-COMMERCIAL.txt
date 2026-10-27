@@ -1,0 +1,75 @@
+OmniAgent-OS — Commercial Skill Licence
+Copyright (c) 2026 Shahnawas. All rights reserved.
+
+This licence covers THIS PACKAGED SKILL only. The public OmniAgent-OS repository at
+<fill in your repository URL> is licensed separately under MIT; that licence does not
+extend to this package.
+
+--------------------------------------------------------------------------------
+IN SHORT
+--------------------------------------------------------------------------------
+You can:  use it in unlimited projects, including paid client and commercial work.
+          modify it for your own use. use it across your own team.
+You can't: resell it, redistribute it, publish it, or ship it inside a product
+          whose users get access to its text.
+--------------------------------------------------------------------------------
+
+1. GRANT OF LICENCE
+
+Subject to payment and to your compliance with this licence, the author grants you a
+perpetual, worldwide, non-exclusive, non-transferable licence to:
+
+  a) use this skill with any AI agent or development tool you control;
+  b) use it in an unlimited number of projects, including commercial and client work;
+  c) modify it for your own internal use;
+  d) share it within your own organisation, for use by your own personnel.
+
+2. RESTRICTIONS
+
+You may not:
+
+  a) sell, resell, sublicense, rent, lease, or otherwise transfer this skill or any
+     modified version of it;
+  b) redistribute it, publish it, or make its contents available publicly, in whole
+     or in part, in any form, including as part of a public repository, training
+     dataset, prompt library, or another skill marketplace;
+  c) incorporate it into a product or service where end users receive access to its
+     instructions or its source text;
+  d) remove or alter this licence or any copyright notice in the files.
+
+3. DELIVERY AND UPDATES
+
+The skill is delivered inside the marketplace platform that sold it. Updates are
+provided at the author's discretion while the listing is active. This licence does not
+create an obligation to provide updates, support, or maintenance of any kind.
+
+4. NO WARRANTY
+
+THIS SKILL IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE, AND NON-INFRINGEMENT.
+
+5. LIMITATION OF LIABILITY
+
+IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY,
+WHETHER IN AN ACTION OF CONTRACT, TORT, OR OTHERWISE, ARISING FROM, OUT OF, OR IN
+CONNECTION WITH THIS SKILL OR ITS USE.
+
+6. ADVISORY OUTPUT
+
+Where this skill produces audits, reviews, findings, or recommendations, that output is
+advisory only. It is not a substitute for professional security, legal, financial, or
+compliance review. You remain solely responsible for the code you ship and for any
+decision you take on the basis of this skill's output.
+
+7. TERMINATION
+
+This licence terminates automatically if you breach any of its terms. On termination
+you must stop using the skill and delete all copies.
+
+8. GOVERNING TERMS
+
+Where this skill is purchased through a marketplace, the marketplace's own terms of
+sale (payment, refunds, taxes, and dispute handling) apply to the transaction. This
+licence governs your rights in the skill's content. If any provision here is
+unenforceable, the remainder stays in force.

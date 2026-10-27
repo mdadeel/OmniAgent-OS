@@ -17,6 +17,8 @@ temp/
 *.sln
 *.swp
 .gemini/
-.ai/session.md
 .ai/tasks.md
 .worktrees/
+
+# Marketplace build output
+skills-market/dist/
