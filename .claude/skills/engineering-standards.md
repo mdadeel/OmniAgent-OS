@@ -302,7 +302,7 @@ A task is complete **only** when all of the following hold:
 - [ ] Verification completed (build / type / lint / test / manual)
 - [ ] Consistency maintained (matches existing patterns)
 - [ ] Documentation updated where it records something durable
-- [ ] Handoff updated (`.ai/session.md`, `.ai/handoff.md` per CLAUDE.md)
+- [ ] Handoff or session state updated, if the project keeps one
 - [ ] No unnecessary complexity introduced
 
 Implementation alone is not completion.

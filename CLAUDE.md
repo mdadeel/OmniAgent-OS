@@ -42,7 +42,7 @@ Claims: tag FACT (read/ran it) / INFERENCE / UNKNOWN. Never present INFERENCE as
 - Over-engineering review → `ponytail-review.md` / audit → `ponytail-audit.md` / debt → `ponytail-debt.md`
 - Security/auth/secrets/payments → `security.md`
 - Perf/slow/cache/query → `optimization.md`
-- UI UX / Design/layout/component/responsive → `/home/adeel/Documents/projects/ai-workspace-os/.claude/skills/ui-ux-system.md`, `ui-ux-pro-max` (https://github.com/nextlevelbuilder/ui-ux-pro-max-skill.git / `.claude/skills/ui-ux-pro-max.md`), `anti-slop` (https://github.com/dmmulroy/anti-slop.git / `.claude/skills/anti-slop.md`) (+ `accessibility.md` for a11y)
+- UI UX / Design/layout/component/responsive → `.claude/skills/ui-ux-system.md`, `ui-ux-pro-max` (vendored: `ui-ux-pro-max/SKILL.md`, upstream github.com/nextlevelbuilder/ui-ux-pro-max-skill), `anti-slop` (https://github.com/dmmulroy/anti-slop.git / `.claude/skills/anti-slop.md`) (+ `accessibility.md` for a11y)
 - UX heuristic audit → `ux-audit.md` / runtime+ Lighthouse → `ui-ux-runtime-audit.md`
 - AI-generated/dead-code audit → `ai-code-audit.md`
 - SEO meta/OG/schema → `seo-metadata.md` / sitemap/robots → `seo-crawlability.md`

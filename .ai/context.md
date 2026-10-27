@@ -1,6 +1,6 @@
 # Workspace Context
 
-**Workspace:** `/home/adeel/Documents/claude` — Shared development workspace for multi-tool AI coding (Claude Code, Cursor, Windsurf, Gemini CLI, Codex).
+**Repository:** OmniAgent-OS — the framework itself: behaviour rules in `CLAUDE.md`, shared memory in `.ai/`, on-demand skills in `.claude/skills/`, packaging for the marketplace in `skills-market/`.
 
 **Projects in this workspace:**
 - None yet — projects will be added as subdirectories under `projects/`

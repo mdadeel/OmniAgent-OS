@@ -8,21 +8,21 @@
 
 ## Project Summary
 
-AI Workspace OS — a framework for coordinating behavior rules and persistent memory across multiple AI tools (Claude Code, ChatGPT, Gemini, Codex, Cursor, etc.) in any project. Drop `CLAUDE.md` + `.ai/` into any repository and every AI tool follows the same rules, shares the same memory, and never re-discovers what's already known.
+OmniAgent-OS — a framework for coordinating behaviour rules and persistent memory across multiple AI tools (Claude Code, Cursor, Gemini CLI, Copilot, OpenCode, Codex). Drop `CLAUDE.md` + `.ai/` into any repository and every tool follows the same rules, shares the same memory, and stops re-discovering what is already known. The same protocol is packaged as standalone marketplace skills under `skills-market/`.
 
-*Last Updated:* 2026-09-02
+*Last Updated:* 2026-10-27
 *Confidence:* FACT
-*Verified By:* Buffy (Freebuff)
+*Verified By:* session 2026-09-02
 
 ---
 
 ## Architecture Summary
 
-Single-file behavior spec (`CLAUDE.md`) copied into each project. `.ai/` directory provides 7-file memory system (context, architecture, decisions, memory, handoff, session, tasks). `.claude/skills/` provides agent routing with 15 focused skills loaded on trigger keywords. `scripts/` provides automation (bootstrap, freshness checker, git hooks). `.github/workflows/` provides CI integration.
+Single-file behaviour spec (`CLAUDE.md`) copied into each project. `.ai/` provides the memory layer (context, architecture, decisions, memory, session). `.claude/skills/` holds on-demand skills, some vendored from third parties (ponytail, anti-slop, ui-ux-pro-max) and therefore not packaged or resold. `scripts/` holds automation (bootstrap, freshness checker, hooks, skill packaging). `skills-market/` holds the three standalone skills built for the Agensi marketplace, with their own build and validation pipeline. `.github/workflows/` provides CI integration.
 
-*Last Updated:* 2026-09-02
+*Last Updated:* 2026-10-27
 *Confidence:* FACT
-*Verified By:* Buffy (Freebuff)
+*Verified By:* session 2026-09-02
 
 ---
 
@@ -46,7 +46,7 @@ Single-file behavior spec (`CLAUDE.md`) copied into each project. `.ai/` directo
 - Markdown-only for all `.ai/` and skill files (no YAML/JSON for content)
 - Skills use YAML frontmatter (`---` delimited) with `name` and `description`
 - ADR format: `## YYYY-MM-DD: Title` with Decision/Why/Alternatives/Status/Consequences
-- Task format: `docs/tasks/TASK-XXX.md` with Status/Goal/Files/Plan/Progress/Blockers/Results
+- Task format: tracked in `.ai/session.md` (Status/Goal/Plan/Risks + handoff record)
 - Bootstrap script: Python 3.8+, stdlib only, no external dependencies
 - Freshness checker: Python 3.8+, stdlib only, supports both `*italic*` and `**bold**` metadata
 
@@ -62,11 +62,20 @@ Single-file behavior spec (`CLAUDE.md`) copied into each project. `.ai/` directo
 ### File Organization
 
 ```
-ai-workspace-os/
-├── CLAUDE.md                    ← Behavior spec (portable)
-├── .ai/                         ← Memory system
-├── .claude/skills/              ← 15 focused skills
-├── scripts/                     ← Automation
+OmniAgent-OS/
+├── CLAUDE.md                    ← Behaviour spec (portable)
+├── AGENTS.md                    ← Same rules for non-Claude tools
+├── LICENSE                      ← MIT, with a carve-out for vendored skills
+├── .ai/                         ← Memory layer (commit it, including session.md)
+├── .claude/skills/              ← On-demand skills; three are vendored, do not resell
+├── skills-market/               ← Packaged products (own licences, own build)
+│   ├── agent-memory-os/         ← paid
+│   ├── production-readiness-audit/  ← paid
+│   ├── agent-context-audit/     ← free, MIT
+│   ├── LICENSE-COMMERCIAL.txt   ← injected into every paid zip
+│   └── dist/                    ← build output, git-ignored
+├── scripts/                     ← Automation + build-skills.py
+├── docs/marketplace/            ← Strategy, listing copy, submission fields
 └── .github/workflows/           ← CI
 ```
 
@@ -218,11 +227,12 @@ Triggers: auth, api, secret, token, payment
 
 | Issue | Area | Status | Discovered |
 |-------|------|--------|------------|
-| AGENTS.md in claude/ still references old structure | Docs | OPEN | 2026-09-02 |
-| codebase-audit.md was deleted but still referenced in old decisions | Docs | OPEN | 2026-09-02 |
+| codebase-audit.md was deleted but still referenced in old decisions | Docs | CLOSED 2026-10-27 — references removed | 2026-09-02 |
+| Absolute local paths in CLAUDE.md and .ai/context.md | Docs | FIXED 2026-10-27 | 2026-10-27 |
+| Duplicate `.claude/skills/ui-ux-pro-max.md` (104 duplicated lines) | Docs | FIXED 2026-10-27 | 2026-10-27 |
 | CLAUDE.md size | Slimmed 2026-09-04 (907→63 lines), details in skills | DONE | 2026-09-04 |
 
-*Last Updated:* 2026-09-04
+*Last Updated:* 2026-10-27
 *Confidence:* FACT
 
 ---
@@ -231,7 +241,6 @@ Triggers: auth, api, secret, token, payment
 
 | Area | Description | Priority |
 |------|-------------|----------|
-| AGENTS.md (claude/) | Needs memory.md reference added | LOW |
 | Deep-research-report.md was project-specific | Already deleted, no action needed | DONE |
 | CLAUDE.md | Slimmed 2026-09-04, details live in skills | DONE |
 

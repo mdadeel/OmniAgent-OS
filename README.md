@@ -70,6 +70,29 @@ OmniAgent OS is **tool-agnostic** and operates natively within standard markdown
 
 ---
 
+## 🛒 Packaged Skills
+
+The framework is also packaged as standalone, installable skills in [`skills-market/`](skills-market/) —
+one skill folder per product, validated against the [Agent Skills](https://agentskills.io) open standard
+and zipped for distribution:
+
+```bash
+python scripts/build-skills.py          # validate + package
+python scripts/build-skills.py --check  # validate only
+```
+
+| Skill | What it does |
+|---|---|
+| `agent-memory-os` | Installs the `.ai/` memory layer and the handoff protocol into any repo |
+| `production-readiness-audit` | One ranked pre-launch audit across 14 engineering domains |
+| `agent-context-audit` | Measures the context cost of your rules files and ranks what to cut |
+
+Only original content is packaged — the vendored third-party skills under `.claude/skills/`
+(`ponytail`, `anti-slop`, `ui-ux-pro-max`) stay under their own licences (see `LICENSE`).
+Packaging strategy, listing copy and licensing notes: [`docs/marketplace/`](docs/marketplace/).
+
+---
+
 ## 🔒 Built for Production
 
 ### Memory Freshness Checker
