@@ -257,7 +257,8 @@ channel; the repo is the asset. Never let the marketplace be the only place the 
 |---|---|
 | `licensing.md` | How to license work you already own, and why repo-MIT + product-proprietary is the right split |
 | `pricing.md` | The case against "cheapest on the market", with the arithmetic and a launch-deal alternative |
-| `submission-form.md` | Paste-ready text for every field of the Agensi New Skill form, per SKU |
+| `submission-form.md` | Paste-ready text for the description, demo, FAQ and permission fields |
+| `form-fields.md` | Categories, tags, use cases, permissions and the 700+ character demo results |
 | `listing-copy.md` | Long-form store copy, titles, tags, FAQ |
 | `reply-to-agensi.md` | Draft reply, with the questions worth asking before you upload |
 
