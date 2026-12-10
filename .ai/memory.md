@@ -8,21 +8,21 @@
 
 ## Project Summary
 
-OmniAgent-OS — a framework for coordinating behaviour rules and persistent memory across multiple AI tools (Claude Code, Cursor, Gemini CLI, Copilot, OpenCode, Codex). Drop `CLAUDE.md` + `.ai/` into any repository and every tool follows the same rules, shares the same memory, and stops re-discovering what is already known. The same protocol is packaged as standalone marketplace skills under `skills-market/`.
+OmniAgent-OS — a framework for coordinating behaviour rules and persistent memory across multiple AI tools (Claude Code, Cursor, Gemini CLI, Copilot, OpenCode, Codex). The bootstrap installs `CLAUDE.md` and `AGENTS.md` as entry points to one `.ai/session.md` checkpoint. Agents verify it against saved work and read longer project memory as needed. The same protocol is packaged as standalone marketplace skills under `skills-market/`.
 
-*Last Updated:* 2026-10-27
+*Last Updated:* 2026-12-08
 *Confidence:* FACT
-*Verified By:* session 2026-09-02
+*Verified By:* bootstrap smoke tests
 
 ---
 
 ## Architecture Summary
 
-Single-file behaviour spec (`CLAUDE.md`) copied into each project. `.ai/` provides the memory layer (context, architecture, decisions, memory, session). `.claude/skills/` holds on-demand skills, some vendored from third parties (ponytail, anti-slop, ui-ux-pro-max) and therefore not packaged or resold. `scripts/` holds automation (bootstrap, freshness checker, hooks, skill packaging). `skills-market/` holds the three standalone skills built for the Agensi marketplace, with their own build and validation pipeline. `.github/workflows/` provides CI integration.
+Two tool entry points (`CLAUDE.md` and `AGENTS.md`) point to the same handoff. `.ai/` provides the memory layer (context, architecture, decisions, memory, session). `.claude/skills/` holds on-demand skills, some vendored from third parties (ponytail, anti-slop, ui-ux-pro-max) and therefore not packaged or resold. `scripts/` holds automation (bootstrap, freshness checker, hooks, skill packaging). `skills-market/` holds the three standalone skills built for the Agensi marketplace, with their own build and validation pipeline. `.github/workflows/` provides CI integration.
 
-*Last Updated:* 2026-10-27
+*Last Updated:* 2026-12-08
 *Confidence:* FACT
-*Verified By:* session 2026-09-02
+*Verified By:* bootstrap smoke tests
 
 ---
 
@@ -83,13 +83,13 @@ OmniAgent-OS/
 
 ## Discovered Patterns
 
-*Last Updated:* 2026-09-04
+*Last Updated:* 2026-12-08
 *Confidence:* FACT
 
 | Pattern | Purpose | First Used | File Reference |
 |---------|---------|------------|----------------|
 | Agent Routing | Load skills only on trigger keywords | 2026-09-01 | slim `CLAUDE.md` (ROUTING) + targeted skill |
-| Memory Hierarchy | 8-level deterministic search order | 2026-07-10 | slim `CLAUDE.md` (WORKFLOW hierarchy bullet) |
+| Session-first context | Confirm the current checkpoint and load only relevant project notes | 2026-12-08 | `.ai/session.md` (Resume and checkpoint) |
 | Confidence Labeling | FACT/INFERENCE/UNKNOWN tagging | 2026-07-15 | slim `CLAUDE.md` (WORKFLOW claims line) |
 | Freshness Metadata | Last Updated + Verified Commit + Confidence | 2026-07-15 | `.claude/skills/persistence.md` |
 | Append-Only ADRs | Never delete, mark superseded | 2026-07-10 | `.ai/decisions.md` |
@@ -116,10 +116,10 @@ N/A — this is a template/tooling repository. No API endpoints exist.
 
 ## UI Conventions
 
-*Last Updated:* 2026-09-02
-*Confidence:* UNKNOWN — no UI in this project
+*Last Updated:* 2026-12-08
+*Confidence:* FACT
 
-N/A — this is a template/tooling repository. No UI exists.
+OmniAgent Explorer has a local read-only workspace viewer (`explorer/serve.py`) for each explicitly selected project and a separate static Memory Freshness walkthrough (`explorer/build.py`). The live viewer rereads Markdown notes under each project’s `.ai/` and displays Git status, per-note diffs, and `.ai/` commit history. The static build stays pinned and does not include a live workspace.
 
 ---
 

@@ -2,23 +2,28 @@
 
 ## System Overview
 
-This workspace root contains the **Layer 1** behavior rules (`CLAUDE.md`) and **Layer 2** shared knowledge (`.ai/`) for a multi-tool AI development environment. Individual projects live as siblings under `projects/` and each may have its own `.ai/` directory for project-specific knowledge.
+This workspace root contains the **Layer 1** tool entry points and behavior rules (`CLAUDE.md`, `AGENTS.md`) and **Layer 2** shared knowledge (`.ai/`) for a multi-tool AI development environment. Individual projects live as siblings under `projects/` and each may have its own `.ai/` directory for project-specific knowledge.
 
 ## Key Boundaries
 
 | Layer | Location | Purpose | Mutability |
 |-------|----------|---------|------------|
-| Layer 1 (Behavior) | `CLAUDE.md` | How any agent behaves on any task | Rarely — only when workflow changes |
+| Layer 1 (Behavior) | `CLAUDE.md`, `AGENTS.md` | How to load context and follow repo rules | Rarely — only when workflow changes |
 | Layer 2 (Knowledge) | `.ai/*.md` | What is true about this workspace/projects | Per-file triggers (see CLAUDE.md) |
 | Project Layer | `projects/<name>/.ai/` | Project-specific architecture/decisions | Same triggers, scoped to project |
 
 ## Data Flow
 
 ```
-User request → Agent reads CLAUDE.md → Loads required .ai/ files per triggers
-    → Understands context → Plans in .ai/session.md → Implements
-    → Validates → Self-critiques → Updates .ai/ files per ownership rules
+User request → Tool entry point → .ai/session.md Current task
+    → Verify against Git and load relevant files → Work and validate
+    → Refresh the checkpoint after meaningful progress or before switching
 ```
+
+## Explorer modes
+
+- Local workspace: `explorer/serve.py` serves the project folders explicitly selected at startup. File reads are limited to their `.ai/` Markdown; Git status and history are scoped to `.ai/`.
+- Static walkthrough: `explorer/build.py` uses the pinned OmniAgent OS revision and stays independent of the local workspace view.
 
 ## What NOT to Touch Without Asking
 

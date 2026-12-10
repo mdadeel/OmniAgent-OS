@@ -1,74 +1,86 @@
 <div align="center">
   <h1>🧠 OmniAgent OS</h1>
-  <p><strong>The ultimate multi-agent memory and behavior framework for modern software development.</strong></p>
+  <p><strong>Shared project memory for coding agents.</strong></p>
 
   [![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
   [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
   [![AI Compatible](https://img.shields.io/badge/AI-Cursor%20%7C%20Claude%20%7C%20Gemini%20%7C%20Codex-success.svg)](#)
 
   <p>
-    Drop <code>CLAUDE.md</code> + <code>.ai/</code> into any repository, and instantly coordinate multiple AI tools (Cursor, Claude Code, Gemini CLI, OpenCode, Copilot) with a shared memory system. Stop re-teaching your AIs what they already know.
+    Switch between Claude Code, Antigravity, and OpenCode with a shared <code>.ai/session.md</code> handoff. No hosted memory service or extra model subscription required.
   </p>
 </div>
 
 ---
 
-## ⚡ Why OmniAgent OS?
+## Why OmniAgent OS?
 
-The biggest bottleneck in LLM-assisted development is **context loss**. AI agents constantly hallucinate on stale data or lose context when switching between tools (e.g., generating code in the Cursor IDE, then running tests with the Gemini CLI).
+Switching tools starts a new conversation. OmniAgent keeps the important project
+state in files the next agent can read: what's in progress, what changed, which
+checks ran, and what to do next. It does not transfer chat history or extend tool
+usage limits.
 
-**OmniAgent OS** solves this by separating AI behavior from project knowledge. It acts as a deterministic, persistent memory hierarchy that mathematically minimizes token bloat and maximizes context retention.
+- **Current work:** `.ai/session.md` holds one active task and the next action.
+- **Long-term knowledge:** Read context, architecture, decisions, and memory only
+  when the task needs them.
+- **Freshness checks:** Optional CI and Git hooks flag aging notes. A recent date
+  does not prove a note is accurate.
 
-### ✨ Key Capabilities
-- 🔄 **Multi-Agent Relay Handoffs:** Switch AIs mid-task without losing a single line of context.
-- 🧠 **Persistent Project Memory:** Accumulate technical debt ledgers, coding conventions, and known issues that persist across sessions.
-- 🎯 **Context Window Optimization:** Dynamic agent routing loads specialized skills *only* when triggered (e.g., SEO rules only load for SEO tasks).
-- 🛡️ **Zero Hallucination Freshness:** Built-in CI/CD and pre-commit hooks ensure your AI never trusts a stale memory.
+## Quick start
 
----
-
-## 🚀 Quick Start (Time to Value: 10 Seconds)
-
-Generate the framework in your target repository instantly using the bootstrap script:
+From a clone of OmniAgent OS, scaffold your project (existing files are kept):
 
 ```bash
-# Clone this repo, then scaffold the framework into your target project
-python scripts/bootstrap-project.py --target ~/projects/my-awesome-app
+python3 scripts/bootstrap-project.py --target ~/projects/my-awesome-app --non-interactive
 ```
 
-*Don't want to use the script? Just manually copy `CLAUDE.md` and the `.ai/` folder into your project root.*
+Open the same project folder in each tool. Claude Code can use `CLAUDE.md`;
+Antigravity and OpenCode can use `AGENTS.md`. Both point to `.ai/session.md`.
 
----
+**Before switching**, tell the current agent:
 
-## 🧩 How It Works (The Memory Hierarchy)
+> Checkpoint the current task in `.ai/session.md`: goal, branch, checkpoint, files changed, checks actually run, blocker, and exact next step.
 
-OmniAgent forces all LLMs to adhere to a strict, 8-level cascading context resolution sequence, preventing wasteful repository-wide scans.
+**In the next tool**, start with:
+
+> Resume from `.ai/session.md`. Check the branch and relevant Git changes, then tell me the next step before editing. Flag any mismatch or unverified test result.
+
+Saved files work immediately in the same checkout. On another machine, sync the
+relevant code and the handoff on the same branch. If a limit hits before a
+checkpoint, the next agent can inspect saved changes but cannot recover decisions
+that lived only in the chat. See [setup, migration, and relay testing](CLAUDE-PROJECT-TEMPLATE.md).
+
+## OmniAgent Explorer: view your own project
+
+From the OmniAgent OS checkout (Python 3.9+), point Explorer at a project where
+OmniAgent is set up:
+
+```bash
+python3 explorer/serve.py --project ~/projects/my-awesome-app
+```
+
+Open [http://127.0.0.1:4173](http://127.0.0.1:4173). The UI shows the selected
+project's current handoff, Markdown memory, local note changes, and Git history
+for `.ai/`. It refreshes saved changes automatically. Repeat `--project` to
+switch between several local projects in the same browser tab:
+
+```bash
+python3 explorer/serve.py --project ~/projects/my-awesome-app --project ~/projects/my-other-app
+```
+
+You only need one OmniAgent OS checkout to serve all your projects. The
+[Explorer guide](explorer/README.md) also describes the separate, pinned
+Memory Freshness walkthrough.
+
+## How a handoff works
 
 ```mermaid
-graph TD
-    Request[User Request] --> Rules[CLAUDE.md Operating System]
-    Rules --> Hierarchy[Memory Hierarchy<br/>session.md → memory.md<br/>→ context.md → architecture.md<br/>→ decisions.md → modules]
-    Hierarchy --> Memory[.ai/ Shared Memory]
-    Memory --> Action[Agent Execution]
-    Action --> Handoff[Multi-Agent Handoff]
-    Handoff --> MemoryUpdate[.ai/memory.md Update]
+flowchart LR
+    A[Outgoing agent] -->|Writes a checkpoint| B[.ai/session.md]
+    C[Incoming agent] -->|Reads current task| B
+    C -->|Verifies against| D[Git and saved files]
+    C -->|Loads only as needed| E[Project memory and decisions]
 ```
-
----
-
-## 🤖 Supported Ecosystem
-
-OmniAgent OS is **tool-agnostic** and operates natively within standard markdown files (`.md`).
-
-| Tool | Capability Profile |
-|------|--------------------|
-| **Cursor / Windsurf** | Excellent IDE-level generation and targeted inline edits. |
-| **Claude Code** | Powerful CLI execution, repository audits, and git operations. |
-| **Gemini CLI** | Deep reasoning, long-context window analysis, and script running. |
-| **OpenCode / Any CLI Agent** | Just prompt them to: *"Read and follow CLAUDE.md as your primary instruction set."* |
-| **GitHub Copilot** | Reads the root `CLAUDE.md` for baseline behavior. |
-
----
 
 ## 🛒 Packaged Skills
 
@@ -96,7 +108,7 @@ Packaging strategy, listing copy and licensing notes: [`docs/marketplace/`](docs
 ## 🔒 Built for Production
 
 ### Memory Freshness Checker
-Never let your AI drift. Add our Git hooks to strictly enforce memory freshness:
+Use the Git hook to check memory freshness when `.ai/memory.md` has staged changes:
 
 ```bash
 # Installs a pre-commit hook that aborts if .ai/memory.md is stale

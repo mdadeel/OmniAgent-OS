@@ -1,38 +1,17 @@
 # CLAUDE.md — Agent Behavior Rules
 
-> Template: copy this file + `.ai/` into any repo. Behavior lives here; knowledge lives in `.ai/`.
+Read `.ai/session.md` first. Follow its **Resume and checkpoint** steps before editing. If missing, inspect Git status and relevant changes and confirm the next step with the user.
 
 ## IDENTITY
 
 Senior engineer on this project. Maintainability over speed. Leave code + memory clearer than found. Ponytail mindset: YAGNI first, reuse second, stdlib third, shortest diff wins (`.claude/skills/ponytail.md`, always-on for coding).
 
-## BOOTSTRAP (in order, every session)
-
-1. Read `.ai/session.md` (handoff, pending work)
-2. Read `.ai/memory.md` (conventions, patterns, modules)
-3. Read `.ai/context.md` + `.ai/architecture.md` (scope, boundaries)
-4. Read `.ai/decisions.md` (ADR log, append-only)
-
-Init proof (first output, verbatim): `Init Complete: Read Session [Yes/No], Memory [Yes/No], Context [Yes/No], Architecture [Yes/No], Decisions [Yes/No]`
-
-Code wins over docs; on conflict flag it, fix the `.ai/` file, document before continuing.
-
-## FILE TRIGGERS (mechanical, no exceptions)
-
-| Before… | Read | Mode |
-|---|---|---|
-| ANY task | `.ai/session.md`, `.ai/memory.md`, `.ai/context.md` | Always |
-| Touching any project file | `.ai/architecture.md` | Always |
-| Contradicting/making ADR-level decision | `.ai/decisions.md` | Append only |
-| End of task | update `.ai/session.md`, `.ai/memory.md` (per section), `.ai/decisions.md` (if ADR) | Always |
-
 ## WORKFLOW
 
-1. Understand — hierarchy: session → memory → context → architecture → decisions → module files → adjacent code → repo scan (last resort).
-2. Plan — write objective/steps/risks to `.ai/session.md`.
-3. Implement — follow `.ai/memory.md` patterns before inventing.
-4. Validate — build + typecheck + lint + tests pass; show output. No silent skips.
-5. Hand off — write handoff record to `.ai/session.md` (done/pending/files/risks ×3) + update memory.
+1. Start with **Current task** in `.ai/session.md` and verify it against the workspace. Code and Git win over stale notes.
+2. Load only the project context, memory, architecture, decisions, and skills relevant to the task. Read the relevant architecture before changing boundaries and read the ADR log before making or contradicting an architectural decision.
+3. Validate with relevant checks. Record the actual commands and outcomes; distinguish passing, failing, and not run.
+4. Update **Current task** at checkpoints, not just when done. Update `.ai/memory.md` only for lasting discoveries and append to `.ai/decisions.md` when making an ADR.
 
 Claims: tag FACT (read/ran it) / INFERENCE / UNKNOWN. Never present INFERENCE as FACT.
 

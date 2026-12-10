@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f8f9fc" />
+    <meta
+      name="description"
+      content="Follow the Memory Freshness feature from input to output, with source code and real checker results."
+    />
+    <title>Memory Freshness · OmniAgent Explorer</title>
+    <link rel="icon" href="assets/mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="app.js" type="module"></script>
+  </head>
+  <body>
+    <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6" /></symbol>
+      <symbol id="i-external" viewBox="0 0 24 24">
+        <path d="M13 5h6v6m0-6-9 9m7-1v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h5" />
+      </symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol>
+      <symbol id="i-book" viewBox="0 0 24 24">
+        <path
+          d="M12 6c-2.7-2.3-6-2.5-9-1.5V19c3-1 6.3-.8 9 1.5 2.7-2.3 6-2.5 9-1.5V4.5c-3-1-6.3-.8-9 1.5v14.5"
+        />
+      </symbol>
+      <symbol id="i-search" viewBox="0 0 24 24">
+        <circle cx="10.8" cy="10.8" r="5.8" />
+        <path d="m15 15 4 4" />
+      </symbol>
+      <symbol id="i-layers" viewBox="0 0 24 24">
+        <path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5" />
+      </symbol>
+      <symbol id="i-activity" viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4" /></symbol>
+      <symbol id="i-git" viewBox="0 0 24 24">
+        <circle cx="6" cy="6" r="2" />
+        <circle cx="6" cy="18" r="2" />
+        <circle cx="18" cy="6" r="2" />
+        <path d="M6 8v8m12-8a8 8 0 0 1-8 8H6" />
+      </symbol>
+      <symbol id="i-file" viewBox="0 0 24 24">
+        <path d="M13 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9Zm0 0v6h6M9 13h6m-6 4h6" />
+      </symbol>
+      <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-13-2 16" /></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="8.5" />
+        <path d="M12 7v5l3 2" />
+      </symbol>
+      <symbol id="i-flow" viewBox="0 0 24 24">
+        <rect x="3" y="9" width="6" height="6" rx="1" />
+        <rect x="15" y="3" width="6" height="6" rx="1" />
+        <rect x="15" y="15" width="6" height="6" rx="1" />
+        <path d="M9 12h3m3-6h-3v12h3" />
+      </symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24">
+        <path d="M4 7h6m4 0h6M4 17h10m4 0h2" />
+        <circle cx="12" cy="7" r="2" />
+        <circle cx="16" cy="17" r="2" />
+      </symbol>
+      <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 4v16h16M8 15v-4m5 4V6m5 9V9" /></symbol>
+      <symbol id="i-console" viewBox="0 0 24 24">
+        <rect x="3" y="5" width="18" height="14" rx="2" />
+        <path d="m7 9 3 3-3 3m6 0h4" />
+      </symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24">
+        <rect x="8" y="8" width="12" height="12" rx="2" />
+        <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
+      </symbol>
+      <symbol id="i-info" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 11v5m0-8h.01" />
+      </symbol>
+      <symbol id="i-link" viewBox="0 0 24 24">
+        <path
+          d="M9 15l6-6m-7 8-1 1a3.5 3.5 0 0 1-5-5l4-4a3.5 3.5 0 0 1 5 0m5-2 1-1a3.5 3.5 0 0 1 5 5l-4 4a3.5 3.5 0 0 1-5 0"
+        />
+      </symbol>
+    </svg>
+    <a class="skip" href="#main">Skip to guide</a>
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="OmniAgent Explorer home"
+        ><img src="assets/mark.svg" alt="" width="34" height="34" /><span
+          >OmniAgent<span class="brand-sub"> / Explorer</span></span
+        ></a
+      >
+      <div class="top-meta">
+        <span class="mode"><span></span>Read-only</span
+        ><a class="repo-link" href="https://github.com/mdadeel/OmniAgent-OS"
+          ><svg class="icon"><use href="#i-git" /></svg> Repository
+          <svg class="icon external"><use href="#i-external" /></svg
+        ></a>
+      </div>
+    </header>
+    <div class="workspace">
+      <aside class="sidebar" aria-label="Explorer navigation">
+        <div class="project">
+          <div class="project-icon">
+            <svg class="icon"><use href="#i-layers" /></svg>
+          </div>
+          <div><strong>OmniAgent OS</strong><span>Project workspace</span></div>
+        </div>
+        <label class="search"
+          ><svg class="icon"><use href="#i-search" /></svg><span class="sr-only">Filter features</span
+          ><input id="feature-search" type="search" placeholder="Filter features…" autocomplete="off"
+        /></label>
+        <nav aria-label="Features" class="feature-nav">
+          <div class="nav-label">FEATURE GUIDES <span>01</span></div>
+          <a class="feature-link" id="feature-link" href="#walkthrough" aria-current="page"
+            ><svg class="icon"><use href="#i-activity" /></svg><span>Memory Freshness</span
+            ><svg class="icon chevron"><use href="#i-chevron" /></svg
+          ></a>
+          <p id="no-features" class="no-features" hidden role="status">No guides match your search.</p>
+        </nav>
+        <div class="sidebar-foot">
+          <div class="nav-label">GUIDE SOURCE</div>
+          <a id="guide-source" class="sidebar-source" href="https://github.com/mdadeel/OmniAgent-OS"
+            ><svg class="icon"><use href="#i-file" /></svg><span>Guide Markdown</span
+            ><svg class="icon external"><use href="#i-external" /></svg
+          ></a>
+          <p>Versioned with the project.</p>
+        </div>
+      </aside>
+      <main id="main" class="page" tabindex="-1">
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <span>Feature guides</span><svg class="icon"><use href="#i-chevron" /></svg
+          ><span aria-current="page">Memory Freshness</span>
+        </nav>
+        <p id="load-status" class="load-status" role="status">Loading feature guide…</p>
+        <div id="guide" hidden>
+          <header class="hero">
+            <div class="hero-top">
+              <span class="category"
+                ><svg class="icon"><use href="#i-layers" /></svg><span id="category"></span></span
+              ><a id="revision" class="revision"
+                ><svg class="icon"><use href="#i-git" /></svg><span>Source revision</span
+                ><code id="sha"></code><svg class="icon external"><use href="#i-external" /></svg
+              ></a>
+            </div>
+            <h1 id="guide-title"></h1>
+            <p id="description" class="intro"></p>
+            <div class="hero-meta">
+              <a id="entry"
+                ><svg class="icon"><use href="#i-code" /></svg><code></code
+                ><svg class="icon external"><use href="#i-external" /></svg></a
+              ><span class="meta-divider"></span
+              ><span
+                ><svg class="icon"><use href="#i-clock" /></svg><span id="threshold"></span
+              ></span>
+            </div>
+          </header>
+          <p id="drift" class="notice drift" hidden></p>
+          <nav class="tabs" role="tablist" aria-label="Guide views">
+            <button
+              id="tab-walkthrough"
+              type="button"
+              role="tab"
+              aria-controls="walkthrough"
+              aria-selected="true"
+            >
+              <svg class="icon"><use href="#i-book" /></svg>Walkthrough
+            </button>
+            <button
+              id="tab-results"
+              type="button"
+              role="tab"
+              aria-controls="results"
+              aria-selected="false"
+              tabindex="-1"
+            >
+              <svg class="icon"><use href="#i-chart" /></svg>Check results
+            </button>
+            <button
+              id="tab-changes"
+              type="button"
+              role="tab"
+              aria-controls="changes"
+              aria-selected="false"
+              tabindex="-1"
+            >
+              <svg class="icon"><use href="#i-git" /></svg>Recent changes
+            </button>
+          </nav>
+          <section
+            id="walkthrough"
+            class="guide-grid"
+            role="tabpanel"
+            aria-labelledby="tab-walkthrough"
+            tabindex="0"
+          >
+            <section class="walk-through" aria-labelledby="flow-title">
+              <h2 id="flow-title">How it works</h2>
+              <p class="section-intro" id="overview"></p>
+              <div class="flow-frame">
+                <div class="frame-head">
+                  <span
+                    ><svg class="icon"><use href="#i-flow" /></svg> Execution flow</span
+                  ><span class="muted" id="step-count"></span>
+                </div>
+                <ol id="flow" class="flow" aria-label="Execution steps"></ol>
+                <div class="step-detail" aria-live="polite" aria-atomic="true">
+                  <div id="step-number" class="step-number"></div>
+                  <div>
+                    <h3 id="step-title"></h3>
+                    <p id="step-text"></p>
+                    <button id="jump-source" class="text-link" type="button">
+                      View source <svg class="icon"><use href="#i-arrow" /></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </section>
+            <aside class="guide-aside" aria-label="Source and run command">
+              <section
+                class="panel source-panel"
+                id="source"
+                aria-labelledby="source-title"
+                tabindex="-1"
+              >
+                <div class="source-header">
+                  <div class="section-icon">
+                    <svg class="icon"><use href="#i-code" /></svg>
+                  </div>
+                  <div>
+                    <h2 id="source-title">Source evidence</h2>
+                    <p>Source for the selected step</p>
+                  </div>
+                </div>
+                <div class="source-controls">
+                  <label for="source-select" class="sr-only">Source excerpt</label
+                  ><select id="source-select"></select>
+                </div>
+                <div class="filebar">
+                  <svg class="icon"><use href="#i-file" /></svg><span id="source-file"></span
+                  ><span id="source-range"></span>
+                </div>
+                <div
+                  id="code-scroll"
+                  class="code-scroll"
+                  role="region"
+                  tabindex="0"
+                  aria-label="Source code excerpt"
+                >
+                  <pre><code id="snippet"></code></pre>
+                </div>
+                <a id="source-link" class="source-footer"
+                  >Open on GitHub <svg class="icon"><use href="#i-external" /></svg
+                ></a>
+              </section>
+              <section class="panel command-panel" aria-labelledby="command-title">
+                <div class="command-title">
+                  <svg class="icon"><use href="#i-console" /></svg>
+                  <h2 id="command-title">Run locally</h2>
+                </div>
+                <p>From the repository root:</p>
+                <div class="command-line">
+                  <code id="command">python3 scripts/check-memory-freshness.py <span>--json</span></code
+                  ><button id="copy" type="button" aria-label="Copy command" title="Copy command">
+                    <svg class="icon"><use href="#i-copy" /></svg>
+                  </button>
+                </div>
+                <p id="copy-status" class="copy-status" role="status"></p>
+              </section>
+            </aside>
+            <div class="guide-tail">
+              <section class="snapshot panel" aria-labelledby="snapshot-title">
+                <div class="snapshot-head">
+                  <div>
+                    <h2 id="snapshot-title">Repository snapshot</h2>
+                    <p class="muted" id="snapshot-meta"></p>
+                  </div>
+                  <button class="text-link snapshot-action" type="button" data-view="results">
+                    View results <svg class="icon"><use href="#i-arrow" /></svg>
+                  </button>
+                </div>
+                <div class="bar" id="snapshot-bar" aria-hidden="true"></div>
+                <ul class="legend" id="snapshot-legend" aria-label="Number of sections by status"></ul>
+              </section>
+              <section class="notice" aria-labelledby="limit-title">
+                <svg class="icon"><use href="#i-info" /></svg>
+                <div>
+                  <h3 id="limit-title">What it cannot verify</h3>
+                  <p id="limit"></p>
+                </div>
+              </section>
+              <section id="decision" class="decision" aria-labelledby="decision-title">
+                <h2 id="decision-title">Why it exists</h2>
+                <p id="reason"></p>
+                <a id="decision-link" class="text-link"
+                  ><svg class="icon"><use href="#i-link" /></svg><span></span
+                  ><svg class="icon external"><use href="#i-external" /></svg
+                ></a>
+              </section>
+            </div>
+          </section>
+          <section
+            id="results"
+            class="view-page"
+            role="tabpanel"
+            aria-labelledby="tab-results"
+            tabindex="0"
+            hidden
+          >
+            <h2>Check results</h2>
+            <p class="section-intro" id="results-description"></p>
+            <div class="panel results-panel">
+              <div class="snapshot-head">
+                <div>
+                  <h3>Sections by status</h3>
+                  <p class="muted" id="results-meta"></p>
+                </div>
+                <span id="ci-exit" class="exit"></span>
+              </div>
+              <div class="bar" id="results-bar" aria-hidden="true"></div>
+              <ul id="results-legend" class="legend" aria-label="Number of sections by status"></ul>
+            </div>
+            <p id="ci-note" class="notice results-note"></p>
+            <div class="panel table-panel">
+              <div class="table-toolbar">
+                <h3>Memory sections</h3>
+                <div class="table-filter">
+                  <label for="status-filter">Status</label
+                  ><select id="status-filter">
+                    <option value="all">All statuses</option>
+                  </select>
+                </div>
+              </div>
+              <div class="table-wrap" tabindex="0" role="region" aria-label="Memory section results">
+                <table>
+                  <caption class="sr-only">
+                    Memory freshness results by section
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Section</th>
+                      <th scope="col">Status</th>
+                      <th scope="col">Last updated</th>
+                      <th scope="col">Details</th>
+                    </tr>
+                  </thead>
+                  <tbody id="report-rows"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+          <section
+            id="changes"
+            class="view-page"
+            role="tabpanel"
+            aria-labelledby="tab-changes"
+            tabindex="0"
+            hidden
+          >
+            <h2>Recent changes</h2>
+            <p class="section-intro">
+              Repository commits touching the checker, memory file, hook, or workflow through the source
+              revision.
+            </p>
+            <div class="panel history-panel">
+              <ol id="history"></ol>
+              <p id="history-status" class="muted"></p>
+            </div>
+            <section class="notice history-note">
+              <svg class="icon"><use href="#i-info" /></svg>
+              <div>
+                <h3>What was verified</h3>
+                <p>
+                  The Explorer ran the checker against the pinned memory file. This history doesn’t
+                  establish who ran tests for each commit or whether those tests passed.
+                </p>
+                <a class="text-link" id="handoff-link"
+                  >Read the recorded project handoff
+                  <svg class="icon external"><use href="#i-external" /></svg
+                ></a>
+              </div>
+            </section>
+          </section>
+        </div>
+        <noscript><p>Enable JavaScript to use the interactive guide.</p></noscript>
+      </main>
+    </div>
+  </body>
+</html>

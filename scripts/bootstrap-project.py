@@ -2,7 +2,7 @@
 """
 AI Workspace OS — Project Bootstrap
 
-Generates a complete CLAUDE.md + .ai/ directory for any project.
+Generates CLAUDE.md, AGENTS.md, and a shared .ai/ handoff for any project.
 Prompts for project details and fills in all placeholders automatically.
 
 Usage:
@@ -21,8 +21,10 @@ Supports:
     --dry-run          Show what would be created without writing
 """
 
+from __future__ import annotations
+
 import argparse
-import os
+import subprocess
 import sys
 from datetime import date
 from pathlib import Path
@@ -390,63 +392,34 @@ Append-only. Never delete entries — mark superseded instead.
 *Append new entries above this line. Never delete — mark SUPERSEDED instead.*
 """
 
-HANDOFF_MD = """# Session Handoff
+AGENT_ENTRY_MD = """# Project agent instructions
 
-The next AI session must be able to continue using only this file plus `.ai/`.
+Read `.ai/session.md` first. Follow **Resume and checkpoint** to verify the current task and load only relevant project files. If the handoff is missing, inspect Git status and relevant changes, then confirm the goal and next step before editing.
 
----
-
-## Current Project State
-
-Project scaffold created. Awaiting initial configuration.
-
-## Completed Work
-
-- Project scaffold created with CLAUDE.md + .ai/ directory
-
-## Current Task
-
-None (scaffold complete).
-
-## Next Recommended Task
-
-Configure project-specific conventions in .ai/memory.md. Document initial architecture in .ai/architecture.md.
-
-## Known Risks
-
-- No project-specific knowledge recorded yet.
-
-## Verification
-
-- [ ] All .ai/ files present
-- [ ] docs/ directory created
+Update **Current task** after a meaningful change, test run, blocker, or before switching agents. Record durable discoveries separately in `.ai/memory.md`.
 """
 
-SESSION_MD = """# Session State
+SESSION_MD = """# Session handoff
 
-**Overwritten at end of every session by the active agent before declaring done.**
+Use **Current task** to resume. Keep past tasks in Git history or a separate archive.
 
----
+## Current task
 
-## Current Session
+- **Goal:** No active task. Project scaffold created.
+- **Branch:** Not recorded (no active task).
+- **Checkpoint:** {today} — initial setup.
+- **Changed:** Created project instruction files and `.ai/` starter notes.
+- **Tests actually run:** None.
+- **Blocker:** None.
+- **Next step:** Ask which task to start. Fill in `.ai/context.md` as needed.
 
-**Date:** {today}
-**Agent:** Bootstrap
-**Objective:** Project scaffold created.
+## Resume and checkpoint
 
-**Blocker:** None
-
-**What changed today:**
-- Created CLAUDE.md + .ai/ directory
-- Created docs/ directory
-
-**What's next:**
-- Configure .ai/memory.md with project-specific conventions
-- Document architecture in .ai/architecture.md
-
----
-
-*This file is explicitly disposable. If out of date, that's fine — it gets overwritten next session.*
+1. Confirm the workspace and branch with `git status --short --branch`. Inspect staged and unstaged diff summaries and relevant paths before editing; check recent commits if resuming in a fresh clone. Never discard existing changes just to match the note.
+2. If the note is missing, on a different branch, or disagrees with saved work, flag the mismatch. Reconstruct only what Git and the files show. Ask if the goal or next step is unclear; never guess which tests passed.
+3. Open only the files needed for the next action. Read `.ai/context.md`, `.ai/architecture.md`, `.ai/decisions.md`, or `.ai/memory.md` on demand.
+4. Refresh **Current task** at natural breaks (after a change, test run, blocker, or before switching). Keep one task and one concrete next step. Record actual commands/outcomes or “not run.” Use repo-relative paths and leave secrets or private chat out of the note.
+5. In the same checkout, saved edits and this note are enough. For a separate checkout, commit the handoff and the relevant saved work on the branch you will open. Do not commit or push without the user's permission.
 """
 
 TASKS_MD = """# Cross-Session Tasks
@@ -462,10 +435,8 @@ None yet.
 - Project bootstrap ({today})
 """
 
-GITIGNORE_LINES = """# AI Workspace OS — ephemeral session state
-.ai/session.md
-.ai/tasks.md
-"""
+TASKS_IGNORE = ".ai/tasks.md"
+SESSION_PATH = ".ai/session.md"
 
 
 # ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -542,11 +513,35 @@ def dim(text: str) -> str:
     return f"\033[2m{text}\033[0m" if sys.stdout.isatty() else text
 
 
+def report_migration(target: Path, ignore_text: str) -> None:
+    """Warn about the old setup without rewriting a project's policies or notes."""
+    try:
+        check = subprocess.run(
+            ["git", "check-ignore", "--no-index", "-q", "--", SESSION_PATH],
+            cwd=target, capture_output=True, check=False,
+        ).returncode
+    except OSError:
+        check = None
+    legacy_rule = any(line.strip() in {SESSION_PATH, "/" + SESSION_PATH} for line in ignore_text.splitlines())
+    if check == 0 or (check not in (0, 1) and legacy_rule):
+        print(f"  {yellow('⚠️ ')} {SESSION_PATH} is Git-ignored; it will not travel to another checkout.")
+        print(f"     Find the matching rule with git check-ignore --no-index -v -- {SESSION_PATH}")
+        print("     Remove or adjust that rule before committing the handoff.")
+
+    session = target / SESSION_PATH
+    if session.is_file() and "## Resume and checkpoint" not in session.read_text(encoding="utf-8", errors="replace"):
+        print(f"  {yellow('⚠️ ')} Existing {SESSION_PATH} kept. Move the active work into one 'Current task' section.")
+    for name in ("CLAUDE.md", "AGENTS.md"):
+        path = target / name
+        if path.is_file() and SESSION_PATH not in path.read_text(encoding="utf-8", errors="replace"):
+            print(f"  {yellow('⚠️ ')} Existing {name} kept. Add a pointer to {SESSION_PATH} if not already configured.")
+
+
 # ─── Main ────────────────────────────────────────────────────────────────────
 
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Bootstrap a CLAUDE.md + .ai/ directory for any project.",
+        description="Bootstrap CLAUDE.md, AGENTS.md, and a shared handoff for any project.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
             "Examples:\n"
@@ -628,26 +623,10 @@ def main() -> int:
 
     # ── Build file map ────────────────────────────────────────────────────────
 
-    # Resolve CLAUDE.md source
-    script_dir = Path(__file__).parent.resolve()
-    project_root = script_dir.parent
-    claude_source = project_root / "CLAUDE.md"
-
-    if not claude_source.exists():
-        print(f"❌ Source CLAUDE.md not found at {claude_source}")
-        return 1
-
-    files_to_create: list[tuple[Path, str, str]] = [
-        # (relative_path, description, content_generator)
+    files_to_create = [
+        (target / filename, "Entry point for the shared handoff", AGENT_ENTRY_MD)
+        for filename in ("CLAUDE.md", "AGENTS.md")
     ]
-
-    # CLAUDE.md — copy from source
-    claude_content = claude_source.read_text(encoding="utf-8")
-    files_to_create.append((
-        target / "CLAUDE.md",
-        "Behavior rules for AI tools",
-        claude_content,
-    ))
 
     # .ai/context.md
     files_to_create.append((
@@ -690,17 +669,9 @@ def main() -> int:
         DECISIONS_MD,
     ))
 
-    # .ai/handoff.md
     files_to_create.append((
-        target / ".ai" / "handoff.md",
-        "Session handoff record",
-        HANDOFF_MD,
-    ))
-
-    # .ai/session.md
-    files_to_create.append((
-        target / ".ai" / "session.md",
-        "Active session state (gitignored)",
+        target / SESSION_PATH,
+        "Current task and shared handoff (track in Git)",
         SESSION_MD.format(today=today),
     ))
 
@@ -716,7 +687,9 @@ def main() -> int:
 
     # .gitignore handling
     gitignore_path = target / ".gitignore"
-    gitignore_lines = GITIGNORE_LINES.strip()
+    ignore_exists = gitignore_path.exists()
+    ignore_text = gitignore_path.read_text(encoding="utf-8") if ignore_exists else ""
+    add_tasks_ignore = TASKS_IGNORE not in ignore_text.splitlines()
 
     # ── Preview or write ─────────────────────────────────────────────────────
 
@@ -729,30 +702,14 @@ def main() -> int:
     if args.dry_run:
         print(yellow("  DRY RUN — no files will be written"))
         print()
-        print("  Files to create:")
+        print("  Planned files:")
         for path, desc, _ in files_to_create:
-            try:
-                rel = path.relative_to(target)
-            except ValueError:
-                rel = path.name
-            print(f"    📄 {rel}  {dim(f'— {desc}')}")
-        print(f"    📁 docs/  {dim('— Active task documentation')}")
-        print()
-
-        # Check .gitignore
-        if gitignore_path.exists():
-            content = gitignore_path.read_text(encoding="utf-8")
-            has_session = ".ai/session.md" in content
-            has_tasks = ".ai/tasks.md" in content
-            if has_session and has_tasks:
-                print(f"  {dim('.gitignore already has .ai/ entries')}")
-            else:
-                missing = []
-                if not has_session: missing.append(".ai/session.md")
-                if not has_tasks: missing.append(".ai/tasks.md")
-                print(f"  {yellow('Would add to .gitignore:')} {', '.join(missing)}")
-        else:
-            print(f"  {yellow('Would create .gitignore with .ai/ entries')}")
+            action = "Keep" if path.exists() or path.is_symlink() else "Create"
+            print(f"    {action}: {path.relative_to(target)}  {dim(f'— {desc}')}")
+        print(f"    Docs directory: {docs_dir.relative_to(target)}/")
+        if add_tasks_ignore:
+            print(f"  Would {'append to' if ignore_exists else 'create'} .gitignore for {TASKS_IGNORE} only.")
+        report_migration(target, ignore_text)
         print()
         print(f"  {green('Ready!')} Run without {dim('--dry-run')} to write files.")
         return 0
@@ -763,7 +720,7 @@ def main() -> int:
     skipped = []
 
     for path, desc, content in files_to_create:
-        if path.exists():
+        if path.exists() or path.is_symlink():
             skipped.append((path, desc))
             continue
 
@@ -774,26 +731,10 @@ def main() -> int:
     # Create docs directory
     docs_dir.mkdir(parents=True, exist_ok=True)
 
-    # ── .gitignore ────────────────────────────────────────────────────────────
-
-    if gitignore_path.exists():
-        existing = gitignore_path.read_text(encoding="utf-8")
-        new_entries = []
-        for line in [".ai/session.md", ".ai/tasks.md"]:
-            if line not in existing:
-                new_entries.append(line)
-
-        if new_entries:
-            with gitignore_path.open("a", encoding="utf-8") as f:
-                f.write("\n# AI Workspace OS — ephemeral session state\n")
-                for entry in new_entries:
-                    f.write(entry + "\n")
-            print(f"  {yellow('📝')} Updated {dim('.gitignore')} with {', '.join(new_entries)}")
-        else:
-            print(f"  {dim('.gitignore already has .ai/ entries')}")
-    else:
-        gitignore_path.write_text(gitignore_lines + "\n", encoding="utf-8")
-        print(f"  {green('📝')} Created {dim('.gitignore')} with .ai/ entries")
+    if add_tasks_ignore:
+        with gitignore_path.open("a", encoding="utf-8") as output:
+            prefix = "\n" if ignore_text else ""
+            output.write(f"{prefix}# AI Workspace OS — optional local tasks\n{TASKS_IGNORE}\n")
 
     # ── Report ────────────────────────────────────────────────────────────────
 
@@ -813,7 +754,7 @@ def main() -> int:
         for path, desc in skipped:
             rel = path.relative_to(target)
             print(f"    {rel}")
-        print(f"  {dim('Use --dry-run to preview, or delete existing files first.')}")
+    report_migration(target, ignore_text)
 
     print()
     print(f"  {green('✅')} Project scaffold ready!")
@@ -821,7 +762,7 @@ def main() -> int:
     print(f"  {dim('Next steps:')}")
     print(f"   1. Review {dim('.ai/context.md')} and fill in links")
     print(f"   2. Review {dim('.ai/architecture.md')} and add your architecture")
-    print(f"   3. Start developing! AI agents will auto-populate {dim('.ai/memory.md')}")
+    print(f"   3. Open this same project in each tool. Resume from {dim(SESSION_PATH)}.")
     print()
 
     return 0

@@ -1,54 +1,48 @@
-# Bootstrap a New Project with AI Workspace OS
+# Set up a shared agent handoff
 
-This guide explains how to create a new project so that every AI agent follows the same lifecycle. The authoritative behavior rules live in [`CLAUDE.md`](./CLAUDE.md) — copy it, do **not** duplicate its rules here.
+Run `python3 scripts/bootstrap-project.py --target /path/to/project --non-interactive`
+from the OmniAgent OS checkout. Add `--dry-run` to preview. The script creates
+missing files and does not replace existing project instructions or notes.
 
-## 1. Copy the Operating System
+| File | What it holds |
+|------|---------------|
+| `CLAUDE.md`, `AGENTS.md` | Project rules and a pointer to the same handoff |
+| `.ai/session.md` | One current task: goal, branch, checkpoint, changes, tests actually run, blocker, next step |
+| `.ai/context.md`, `.ai/architecture.md` | Project scope and technical boundaries, read when needed |
+| `.ai/decisions.md`, `.ai/memory.md` | Durable decisions and conventions, read when relevant |
 
-Copy `CLAUDE.md` into the new project's root:
+## Upgrade an existing project
 
-```
-<your-project>/CLAUDE.md
-```
+1. Rerun the installer to add missing entry points. If you already have `CLAUDE.md`
+   or `AGENTS.md`, keep your project rules and replace any conflicting handoff or
+   bulk-loading directions with:
+   > Read `.ai/session.md` first. Confirm the current branch and saved changes before editing. Load project notes only as needed, and refresh Current task after a meaningful change, test run, blocker, or before switching agents.
+2. Move the active work into one `## Current task` section in `.ai/session.md`.
+   Preserve needed history below it. Older installs may also have `.ai/handoff.md`;
+   migrate any still-relevant notes once, then use `.ai/session.md` going forward.
+3. Run `git check-ignore --no-index -- .ai/session.md`. If it prints the path, run
+   the same command with `-v` to locate the rule. Remove the old session rule or
+   adjust the matching rule so the file can be tracked. Leave `.ai/tasks.md`
+   ignored if you use it as a local list.
+4. Review the handoff before committing it. Use repo-relative paths and don't
+   put secrets, private chat, or unsanitized logs into a shared note.
 
-This single file defines the agent's identity, priorities, startup sequence, memory hierarchy, task tracking, agent routing, and continuity rules.
+## Try a relay
 
-## 2. Scaffold Memory (`.ai/`)
+1. Open the **same Git checkout** in Claude Code. Start a small fix and save a
+   checkpoint before the task is done. Record an exact next action and explicitly
+   mark any test that hasn't run.
+2. Open the same folder in Antigravity and ask it to resume from the handoff. It
+   should confirm the goal, branch, saved changes, and next action before editing.
+3. Repeat in OpenCode. For a second checkout, commit the sanitized note and the
+   relevant work together, then clone or pull the correct branch. A local diff
+   may be empty; inspect the recent commit instead.
+4. Try removing the note or making it point to a different branch in a disposable
+   checkout. The incoming agent should flag the missing or stale context, inspect
+   the available work, and ask if the next step is unclear.
 
-Create the project's memory directory. Each file owns one responsibility; never duplicate information across them:
+A web chat without access to the checkout needs you to provide the handoff and
+relevant files. The handoff protocol needs no model credentials of its own.
 
-| File | Owns |
-|------|------|
-| `.ai/context.md` | Project purpose, core requirements, constraints, business rules |
-| `.ai/architecture.md` | Frontend, backend, auth, database, external services, infrastructure |
-| `.ai/decisions.md` | Architectural decisions (ADR log — append only) |
-| `.ai/memory.md` | Persistent project knowledge (conventions, patterns, modules, issues) |
-| `.ai/handoff.md` | Session handoff record (durable, versioned) |
-| `.ai/tasks.md` | Master task list |
-| `.ai/session.md` | Session history (ephemeral, gitignored) |
-
-## 3. Scaffold Agent Routing (`.claude/skills/`) — Optional
-
-Copy specialized guidance the project needs so the routing triggers in `CLAUDE.md` resolve:
-
-- `.claude/skills/security.md` — Security audit and hardening
-- `.claude/skills/optimization.md` — Performance optimization
-- `.claude/skills/ui-design.md` — UI design audit and anti-patterns
-- `.claude/skills/accessibility.md` — WCAG compliance and accessibility
-- `.claude/skills/seo-metadata.md` — SEO metadata audit
-- `.claude/skills/seo-crawlability.md` — SEO crawlability audit
-- `.claude/skills/engineering-standards.md` — Senior engineering governance
-- `.claude/skills/persistence.md` — Memory maintenance and freshness
-
-## 4. Optionally Copy Scripts
-
-For automation (freshness checking, git hooks):
-
-```bash
-cp -r <os-repo>/scripts/ <your-project>/scripts/
-cp -r <os-repo>/.github/ <your-project>/.github/
-```
-
-## 5. Start Working
-
-Agents read `CLAUDE.md`, then load `.ai/` per the startup sequence on every session. At the end of each task they update `.ai/session.md`, `.ai/handoff.md`, and `.ai/memory.md` so the next session (or a different AI entirely) can continue with zero context loss.
-
+The maintainers' installer and Git transport checks run with
+`python3 -B -m unittest discover -s tests`. These do not exercise any AI client.

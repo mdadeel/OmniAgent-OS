@@ -1,0 +1,117 @@
+"""Local Explorer integration tests against disposable workspaces."""
+
+import json
+import subprocess
+import tempfile
+import threading
+import unittest
+from pathlib import Path
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
+
+import serve
+
+
+class LocalExplorerTests(unittest.TestCase):
+    def setUp(self):
+        scratch = tempfile.TemporaryDirectory()
+        self.addCleanup(scratch.cleanup)
+        self.root = Path(scratch.name)
+        self.alpha = self.project("alpha", "Alpha desk")
+        self.beta = self.project("beta", "Beta dashboard")
+
+    def project(self, name, title):
+        project = self.root / name
+        (project / ".ai").mkdir(parents=True)
+        (project / ".ai/context.md").write_text(f"**Project:** {title} — workspace context\n", encoding="utf-8")
+        (project / ".ai/session.md").write_text(f"# Current task\n\nWork on {title}.\n", encoding="utf-8")
+        return project
+
+    def git(self, root, *args):
+        return subprocess.run(["git", "-c", "user.name=Explorer Test", "-c", "user.email=explorer@example.invalid",
+                               "-c", "commit.gpgsign=false", "-C", str(root), *args],
+                              check=True, capture_output=True, text=True)
+
+    def commit(self, root, message):
+        self.git(root, "add", "--", ".")
+        self.git(root, "commit", "-qm", message)
+
+    def test_workspace_git_state_and_diff_are_read_live(self):
+        self.git(self.alpha, "init", "-q")
+        self.commit(self.alpha, "Add Alpha memories")
+        (self.alpha / "app.txt").write_text("Project file outside memory\n", encoding="utf-8")
+        self.commit(self.alpha, "Add unrelated app code")
+        session = self.alpha / ".ai/session.md"
+        session.write_text("# Current task\n\nCheckpoint staged.\n", encoding="utf-8")
+        self.git(self.alpha, "add", ".ai/session.md")
+        session.write_text("# Current task\n\nCheckpoint saved again.\n", encoding="utf-8")
+        (self.alpha / ".ai/new.md").write_text("New file\n", encoding="utf-8")
+        (self.alpha / ".ai/context.md").unlink()
+        alpha = serve.project_snapshot(self.alpha, "session.md")
+        notes = {note["path"]: note for note in alpha["notes"]}
+        self.assertEqual(notes["session.md"]["status"], "MM")
+        self.assertEqual(notes["new.md"]["status"], "??")
+        self.assertEqual(notes["context.md"]["status"], " D")
+        self.assertIn("+Checkpoint saved again.", alpha["note"]["diff"])
+        self.assertIn("-Work on Alpha desk.", alpha["note"]["diff"])
+        self.assertEqual([entry["subject"] for entry in alpha["history"]], ["Add Alpha memories"])
+        fresh = serve.project_snapshot(self.alpha, "new.md")
+        self.assertIn("+New file", fresh["note"]["diff"])
+        deleted = serve.project_snapshot(self.alpha, "context.md")
+        self.assertFalse(deleted["note"]["available"])
+        self.assertIn("-**Project:** Alpha desk — workspace context", deleted["note"]["diff"])
+
+    def test_subproject_does_not_inherit_parent_notes(self):
+        self.git(self.root, "init", "-q")
+        self.commit(self.root, "Start both projects")
+        session = self.beta / ".ai/session.md"
+        session.write_text("Beta changed\n", encoding="utf-8")
+        self.assertEqual(serve.project_snapshot(self.alpha, "session.md")["note"]["diff"], [])
+        self.assertIn("+Beta changed", serve.project_snapshot(self.beta, "session.md")["note"]["diff"])
+
+    def test_http_projects_are_isolated_and_changes_need_no_rebuild(self):
+        server = serve.ExplorerServer(("127.0.0.1", 0), [self.alpha, self.beta])
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        self.addCleanup(thread.join)
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        base = f"http://127.0.0.1:{server.server_port}"
+
+        def get(path):
+            with urlopen(base + path, timeout=5) as response:
+                self.assertEqual(response.headers.get("Cache-Control"), "no-store")
+                return json.load(response)
+
+        self.assertEqual([p["id"] for p in get("/api/projects")], [0, 1])
+        self.assertEqual(get("/api/workspace?project=0")["title"], "Alpha desk")
+        beta = get("/api/workspace?project=1")
+        self.assertEqual(beta["title"], "Beta dashboard")
+        self.assertIn("Work on Beta dashboard", beta["note"]["content"])
+        self.assertIsNone(beta["git"])
+        (self.beta / ".ai/session.md").write_text("Saved again while Explorer runs.\n", encoding="utf-8")
+        self.assertIn("Saved again", get("/api/workspace?project=1")["note"]["content"])
+        self.assertIn("Alpha desk", get("/api/workspace?project=0")["note"]["content"])
+        for path, code in [("/api/workspace?project=2", 404), ("/api/workspace?note=..%2Fcontext.md", 400),
+                           ("/.ai/session.md", 404)]:
+            with self.assertRaises(HTTPError) as error:
+                get(path)
+            self.assertEqual(error.exception.code, code)
+        with self.assertRaises(HTTPError) as error:
+            urlopen(Request(base + "/api/workspace", headers={"Host": "other.test"}), timeout=5)
+        self.assertEqual(error.exception.code, 403)
+
+    def test_loose_notes_are_bounded_to_markdown_inside_ai(self):
+        (self.alpha / ".ai/notes.txt").write_text("not Markdown", encoding="utf-8")
+        (self.alpha / ".ai/link.md").symlink_to(self.beta / ".ai/session.md")
+        (self.alpha / ".ai/alias").symlink_to(self.beta / ".ai", target_is_directory=True)
+        path = self.alpha / ".ai/guides"
+        path.mkdir()
+        (path / "flow.md").write_text("# Project walkthrough", encoding="utf-8")
+        data = serve.project_snapshot(self.alpha, "guides/flow.md")
+        self.assertEqual({note["path"] for note in data["notes"]}, {"session.md", "context.md", "guides/flow.md"})
+        self.assertEqual(data["note"]["content"], "# Project walkthrough")
+
+
+if __name__ == "__main__":
+    unittest.main()

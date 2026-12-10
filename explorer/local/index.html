@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Read live project memory and inspect local changes across your OmniAgent workspaces."
+    />
+    <title>Local Workspace · OmniAgent Explorer</title>
+    <link rel="icon" href="/assets/mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/workspace.css" />
+    <script type="module" src="/workspace.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to project memory</a>
+    <header class="topbar">
+      <a class="brand" href="/"
+        ><img src="/assets/mark.svg" alt="" width="34" height="34" /><span
+          >OmniAgent<span class="brand-sub"> / Explorer</span></span
+        ></a
+      >
+      <div class="top-meta">
+        <span class="mode"><span></span>Read-only</span
+        ><label class="project-picker" for="project-select"
+          ><span class="sr-only">Switch project</span
+          ><select id="project-select" disabled>
+            <option>Loading projects…</option>
+          </select></label
+        >
+      </div>
+    </header>
+    <div class="workspace">
+      <aside class="sidebar" aria-label="Project memory navigation">
+        <div class="project">
+          <div class="project-icon" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24">
+              <path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5" />
+            </svg>
+          </div>
+          <div><strong id="side-title">Local workspace</strong><span>Project memory</span></div>
+        </div>
+        <label class="search"
+          ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="10.8" cy="10.8" r="5.8" />
+            <path d="m15 15 4 4" /></svg
+          ><span class="sr-only">Filter notes</span
+          ><input id="note-search" type="search" placeholder="Filter notes…" autocomplete="off"
+        /></label>
+        <nav class="feature-nav" aria-label="Project notes">
+          <div class="nav-label">MEMORY FILES <span id="note-count">—</span></div>
+          <ul id="note-list"></ul>
+          <p id="note-empty" class="no-features" hidden>No matching notes.</p>
+        </nav>
+        <div class="sidebar-foot">
+          <div class="nav-label">DATA SOURCE</div>
+          <p>Reading <code>.ai/</code> from the selected project. Saved changes appear automatically.</p>
+        </div>
+      </aside>
+      <main id="main" class="page" tabindex="-1">
+        <div class="workspace-crumb">
+          <span>Local workspace</span><span aria-hidden="true">/</span
+          ><span id="folder-name">Project memory</span>
+        </div>
+        <p id="loading" class="load-status" role="status">Loading project memory…</p>
+        <div id="dashboard" hidden>
+          <header class="workspace-hero">
+            <div>
+              <p class="workspace-kicker">PROJECT MEMORY</p>
+              <h1 id="project-title"></h1>
+              <p class="intro">
+                Read the handoff, browse project notes, and see what changed in <code>.ai/</code>.
+              </p>
+            </div>
+            <button type="button" class="refresh-button" id="refresh">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20 11a8 8 0 1 0-2 6m2-11v5h-5" /></svg
+              >Refresh
+            </button>
+          </header>
+          <div class="workspace-meta">
+            <span id="branch"></span><span id="revision"></span><span id="sync-time"></span>
+          </div>
+          <p id="refresh-error" class="notice drift" role="alert" hidden></p>
+          <div class="workspace-grid">
+            <section class="panel reader" aria-labelledby="reader-title">
+              <header class="reader-head">
+                <div>
+                  <div class="workspace-kicker" id="reader-kind">NOTE</div>
+                  <h2 id="reader-title">Project notes</h2>
+                  <p id="reader-path"></p>
+                </div>
+                <span id="reader-status" class="change-status" hidden></span>
+              </header>
+              <div class="reader-toolbar" id="reader-toolbar" hidden>
+                <div class="reader-views" aria-label="Note view">
+                  <button type="button" id="read-mode" aria-pressed="true">Read note</button
+                  ><button type="button" id="diff-mode" aria-pressed="false">Local diff</button>
+                </div>
+                <button type="button" class="text-link" id="copy-resume" hidden>
+                  Copy resume prompt
+                </button>
+              </div>
+              <p class="reader-alert" id="reader-alert" hidden></p>
+              <article class="note-content" id="note-content"></article>
+            </section>
+            <aside class="workspace-aside" aria-label="Project note activity">
+              <section class="panel activity-panel" aria-labelledby="changes-title">
+                <header>
+                  <div class="activity-icon" aria-hidden="true">
+                    <svg class="icon" viewBox="0 0 24 24">
+                      <circle cx="6" cy="6" r="2" />
+                      <circle cx="6" cy="18" r="2" />
+                      <circle cx="18" cy="6" r="2" />
+                      <path d="M6 8v8m12-8a8 8 0 0 1-8 8H6" />
+                    </svg>
+                  </div>
+                  <div>
+                    <h2 id="changes-title">Local changes</h2>
+                    <p id="changes-description">Saved changes in <code>.ai/</code></p>
+                  </div>
+                  <span class="activity-count" id="change-count">0</span>
+                </header>
+                <ul id="changes-list"></ul>
+                <p class="activity-empty" id="changes-empty" hidden></p>
+              </section>
+              <section class="panel activity-panel history-panel" aria-labelledby="history-title">
+                <header>
+                  <div class="activity-icon" aria-hidden="true">
+                    <svg class="icon" viewBox="0 0 24 24">
+                      <circle cx="12" cy="12" r="8.5" />
+                      <path d="M12 7v5l3 2" />
+                    </svg>
+                  </div>
+                  <div>
+                    <h2 id="history-title">Commit history</h2>
+                    <p>Commits that touched <code>.ai/</code></p>
+                  </div>
+                </header>
+                <ul id="commit-list"></ul>
+                <p class="activity-empty" id="history-empty" hidden></p>
+              </section>
+            </aside>
+          </div>
+        </div>
+      </main>
+    </div>
+    <div class="feedback" id="feedback" role="status" hidden></div>
+  </body>
+</html>

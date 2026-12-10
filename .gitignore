@@ -22,3 +22,6 @@ temp/
 
 # Marketplace build output
 skills-market/dist/
+
+# Explorer static build output
+explorer/dist/
