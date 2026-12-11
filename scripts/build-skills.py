@@ -130,7 +130,7 @@ def check_skill(path):
             errors.append(f"{name}: references missing file '{ref}'")
 
     # no local absolute paths or home directories
-    for match in re.findall(r"(/home/[^`\s\"']+|/Users/[^`\s\"']+)", text):
+    for match in re.findall(r"(/home/[^`\s\"']+|/Users/[^`\s\"']+|(?<![\w.])[A-Za-z]:[\\/][^`\s\"']*)", text):
         errors.append(f"{name}: contains an absolute local path '{match}'")
 
     # scripts must be executable python or clearly documented

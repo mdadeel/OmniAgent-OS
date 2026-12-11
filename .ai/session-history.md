@@ -2,6 +2,13 @@
 
 Reference only. Resume from [the current task](session.md), not these notes.
 
+## 2026-12-11 — Explorer local workspaces (superseded)
+
+- **Goal:** Make Explorer show the actual local project and its `.ai/` updates, with independent workspaces for multiple projects.
+- **Branch:** `main`
+- **Checkpoint:** Work landed in `main` (e892978 and merge commits; the active handoff still said "No commit created" when archived — treat the Git log as authoritative).
+- **Left open:** Real relay across the three AI clients unverified; Windows full-suite run needs symlink privilege.
+
 ## 2026-12-08 — Cross-tool checkpoint installer
 
 - **Goal:** Make project handoffs reliable and lightweight across Claude Code, Antigravity, and OpenCode.

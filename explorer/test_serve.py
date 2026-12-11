@@ -1,7 +1,9 @@
 """Local Explorer integration tests against disposable workspaces."""
 
 import json
+import socket
 import subprocess
+import sys
 import tempfile
 import threading
 import unittest
@@ -28,7 +30,7 @@ class LocalExplorerTests(unittest.TestCase):
         return project
 
     def git(self, root, *args):
-        return subprocess.run(["git", "-c", "user.name=Explorer Test", "-c", "user.email=explorer@example.invalid",
+        return subprocess.run(["git", "-c", "core.autocrlf=false", "-c", "user.name=Explorer Test", "-c", "user.email=explorer@example.invalid",
                                "-c", "commit.gpgsign=false", "-C", str(root), *args],
                               check=True, capture_output=True, text=True)
 
@@ -103,14 +105,29 @@ class LocalExplorerTests(unittest.TestCase):
 
     def test_loose_notes_are_bounded_to_markdown_inside_ai(self):
         (self.alpha / ".ai/notes.txt").write_text("not Markdown", encoding="utf-8")
-        (self.alpha / ".ai/link.md").symlink_to(self.beta / ".ai/session.md")
-        (self.alpha / ".ai/alias").symlink_to(self.beta / ".ai", target_is_directory=True)
+        try:
+            (self.alpha / ".ai/link.md").symlink_to(self.beta / ".ai/session.md")
+            (self.alpha / ".ai/alias").symlink_to(self.beta / ".ai", target_is_directory=True)
+        except OSError as error:
+            self.skipTest(f"symlinks are not permitted on this host: {error}")
         path = self.alpha / ".ai/guides"
         path.mkdir()
         (path / "flow.md").write_text("# Project walkthrough", encoding="utf-8")
         data = serve.project_snapshot(self.alpha, "guides/flow.md")
         self.assertEqual({note["path"] for note in data["notes"]}, {"session.md", "context.md", "guides/flow.md"})
         self.assertEqual(data["note"]["content"], "# Project walkthrough")
+
+    def test_serving_on_all_interfaces_requires_insecure(self):
+        base = [sys.executable, str(Path(serve.__file__)), "--project", str(self.alpha), "--host", "0.0.0.0"]
+        refused = subprocess.run(base, capture_output=True, text=True, timeout=30)
+        self.assertNotEqual(refused.returncode, 0)
+        self.assertIn("--insecure", refused.stderr)
+        with socket.socket() as probe:
+            probe.bind(("0.0.0.0", 0))
+            port = probe.getsockname()[1]
+        with self.assertRaises(subprocess.TimeoutExpired):
+            subprocess.run(base + ["--insecure", "--port", str(port)],
+                           capture_output=True, text=True, timeout=10)
 
 
 if __name__ == "__main__":

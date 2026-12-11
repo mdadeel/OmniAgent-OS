@@ -4,13 +4,13 @@ Use **Current task** to resume. [Archived handoffs](session-history.md) are refe
 
 ## Current task
 
-- **Goal:** Make Explorer show the actual local project and its `.ai/` updates, with independent workspaces for multiple projects.
+- **Goal:** Fix the security-review findings: gate Explorer's `0.0.0.0` binding behind `--insecure`, and detect Windows absolute paths in the skill packager.
 - **Branch:** `main`
-- **Checkpoint:** Requested patch applied; overlapping checkpoint-installer, Explorer-pilot, and local-Explorer changes merged without discarding existing work. No commit created.
-- **Changed:** `explorer/serve.py`, `explorer/local/`, `explorer/test_serve.py`, shared Explorer assets, Explorer documentation, `.ai/` checkpoint/history, and patch-listed installer/docs updates.
-- **Tests actually run:** Seven relevant Explorer checks passed in this checkout; six installer tests passed; `python scripts/build-skills.py --check` passed; `git diff --check` passed. `PYTHONUTF8=1` was used on Windows; `core.autocrlf=false` was supplied for the CRLF test and the symlink test was excluded. Full Windows Explorer run attempted: six passed, one CRLF failure, one symlink-permission error. Chromium checks not run. Full Python test run: `PYTHONUTF8=1 python -B -m unittest test_build test_serve` in `explorer/`. Installer test run: `PYTHONUTF8=1 python -B -m unittest discover -s tests -p "test_*.py"`.
-- **Blocker:** Full Windows tests need symlink privilege and `core.autocrlf=false`; relevant checks otherwise pass. A real relay across the three AI clients is still unverified.
-- **Next step:** Point the local viewer at a personal project, save a handoff in it, and verify that the update appears without rebuilding.
+- **Checkpoint:** 2026-12-11 — both fixes implemented with regression tests; changes uncommitted in the working tree.
+- **Changed:** `explorer/serve.py` (`--insecure` gate in `main()`), `explorer/README.md`, `explorer/test_serve.py` (gate test; git helper now pins `-c core.autocrlf=false`; symlink test skips without privilege), `scripts/build-skills.py` (absolute-path regex now rejects `C:\`/`C:/` drive paths without flagging URLs), new `tests/test_build_skills.py`.
+- **Tests actually run:** In `explorer/`: `PYTHONUTF8=1 python -B -m unittest test_build test_serve` → 9 tests, OK (1 skipped: symlink privilege, WinError 1314). In repo root: `PYTHONUTF8=1 python -B -m unittest discover -s tests -p "test_*.py"` → 8/8 OK; `PYTHONUTF8=1 python -B scripts/build-skills.py --check` → 3 skills, 0 errors.
+- **Blocker:** None. The symlink-skip on Windows remains a host privilege limit, now reported as an explicit skip.
+- **Next step:** Review the diff with the user; commit only if the user approves.
 
 ## Resume and checkpoint
 

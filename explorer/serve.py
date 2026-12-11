@@ -209,7 +209,12 @@ def main():
     parser.add_argument("--port", type=int, default=4173)
     parser.add_argument("--host", choices=("127.0.0.1", "0.0.0.0"), default="127.0.0.1",
                         help="Keep the loopback default for private projects")
+    parser.add_argument("--insecure", action="store_true",
+                        help="Required with --host 0.0.0.0: any host on your network can then read the notes")
     args = parser.parse_args()
+    if args.host == "0.0.0.0" and not args.insecure:
+        parser.error("--host 0.0.0.0 exposes the selected project notes to your network; "
+                     "pass --insecure to acknowledge this")
     projects = list(dict.fromkeys(path.expanduser().resolve() for path in args.project or [Path.cwd()]))
     for path in projects:
         if not path.is_dir():

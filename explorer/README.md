@@ -25,8 +25,9 @@ if another service is on 4173.
 Files are reread every five seconds while the tab is visible. You can also
 click **Refresh**. No rebuild is needed after an agent saves a note. The UI
 is read-only. It serves only the explicitly selected projects, reads Markdown
-under `.ai/`, and skips symlinks. It listens on `127.0.0.1` by default; do
-not expose private project notes with `--host 0.0.0.0`. The default viewer is
+under `.ai/`, and skips symlinks. It listens on `127.0.0.1` by default;
+`--host 0.0.0.0` additionally requires `--insecure`, since any host on your
+network can then read the selected project notes. The default viewer is
 not a hosted service and does not make model calls.
 
 ## Pinned Memory Freshness walkthrough
