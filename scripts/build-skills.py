@@ -72,13 +72,13 @@ def check_skill(path):
     skill_md = path / "SKILL.md"
 
     if not skill_md.exists():
-        return [f"{name}: missing SKILL.md"], []
+        return [f"{name}: missing SKILL.md"], [], ""
 
     text = skill_md.read_text()
     fm, body = parse_frontmatter(text)
 
     if fm is None:
-        return [f"{name}: SKILL.md has no YAML frontmatter"], []
+        return [f"{name}: SKILL.md has no YAML frontmatter"], [], ""
 
     for field in REQUIRED:
         if not fm.get(field):
