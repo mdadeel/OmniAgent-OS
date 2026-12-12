@@ -88,7 +88,7 @@ def git_details(root):
         state, path = item[:2], item[3:]
         if path.startswith(scope) and note_name(path[len(scope):]):
             changes[path[len(scope):]] = state
-    log = git(root, "log", "-12", "--format=%h%x00%cs%x00%an%x00%s%x00", "--", ".ai/")
+    log = git(root, "log", "-12", "--format=%h%x00%cI%x00%an%x00%s%x00", "--", ".ai/")
     fields = text(log.stdout).strip("\n").removesuffix("\0").split("\0")
     history = [{"sha": sha.strip(), "date": day, "author": author, "subject": subject}
                for sha, day, author, subject in zip(fields[::4], fields[1::4], fields[2::4], fields[3::4])]
@@ -128,9 +128,13 @@ def project_snapshot(root, requested):
     if session:
         try:
             content, _ = excerpt(session)
+            # Read the Current task section only, so an example bullet elsewhere cannot win.
+            section = re.search(r"^## Current task[ \t]*\r?$(.*?)(?=^## |\Z)", content, re.M | re.S)
             fields = {}
-            for key in ("Goal", "Branch", "Checkpoint", "Next step", "Blocker"):
-                match = re.search(r"^\s*-\s*\*\*" + re.escape(key) + r":\*\*\s*(.+)$", content, re.M)
+            for key in ("Goal", "Checkpoint", "Next step", "Blocker"):
+                # Stay on the bullet's own line: a blank label must not pick up the next bullet.
+                match = re.search(r"^[ \t]*-[ \t]*\*\*" + re.escape(key) + r":\*\*[ \t]*(\S.*)$",
+                                  section.group(1) if section else content, re.M)
                 if match:
                     fields[key.lower().replace(" ", "_")] = match.group(1).strip()
             if fields:
@@ -142,7 +146,7 @@ def project_snapshot(root, requested):
         if name in files:
             try:
                 current, truncated = excerpt(files[name])
-                modified = datetime.fromtimestamp(files[name].stat().st_mtime, timezone.utc).isoformat()
+                modified = datetime.fromtimestamp(files[name].stat().st_mtime, timezone.utc).isoformat(timespec="milliseconds")
             except OSError:
                 error = "This note could not be read. Refresh to try again."
         baseline = None

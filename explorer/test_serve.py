@@ -163,6 +163,33 @@ class LocalExplorerTests(unittest.TestCase):
         self.assertEqual(data2["summary"]["goal"], "Ship the thing")
         self.assertEqual(data2["summary"]["next_step"], "Run tests")
         self.assertEqual(data2["summary"]["blocker"], "None")
+        self.assertEqual(data2["summary"]["checkpoint"], "2026-12-11 — started")
+        self.assertNotIn("branch", data2["summary"])
+        # A full timestamp with its offset: the page shows how long ago each commit happened.
+        self.assertRegex(data2["history"][0]["date"], r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$")
+
+    def test_handoff_summary_skips_blank_labels_and_examples_outside_the_task(self):
+        session = self.alpha / ".ai/session.md"
+        for newline, line_endings in (("\n", "LF"), ("\r\n", "CRLF")):
+            with self.subTest(line_endings=line_endings):
+                session.write_bytes(
+                    newline.join([
+                        "# Session handoff",
+                        "",
+                        "Example of a line:",
+                        "",
+                        "  - **Goal:** <one sentence>",
+                        "",
+                        "## Current task",
+                        "",
+                        "- **Goal:** Ship the thing",
+                        "- **Blocker:**",
+                        "- **Next step:** Run tests",
+                        "",
+                    ]).encode("utf-8")
+                )
+                summary = serve.project_snapshot(self.alpha, "session.md")["summary"]
+                self.assertEqual(summary, {"goal": "Ship the thing", "next_step": "Run tests"})
 
     def test_serving_on_all_interfaces_requires_insecure(self):
         base = [sys.executable, str(Path(serve.__file__)), "--project", str(self.alpha), "--host", "0.0.0.0"]

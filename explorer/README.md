@@ -16,8 +16,8 @@ if another service is on 4173.
 - **Active handoff:** opens the selected project's `.ai/session.md`. While
   another note is open, a side card summarizes the handoff lines written as
   `- **Goal:**` bullets (goal, next step, blocker, checkpoint). Notes that need
-  attention are listed above the note: merge conflicts, deletions, and
-  unreadable or oversized notes.
+  attention are listed above the note: merge conflicts and deletions in any
+  note, and an unreadable or oversized open note.
 - **Status badge:** beside the project name, a badge counts uncommitted and
   conflicted Markdown notes under `.ai/`. It says nothing about the rest of
   the repository.

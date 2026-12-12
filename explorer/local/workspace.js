@@ -412,9 +412,9 @@ function drawActivity(data) {
     ...data.history.map(({ sha, date, author, subject }) => {
       const li = node('li');
       const detail = node('p');
-      const time = node('time', relativeTime(date + 'T00:00:00') || date);
+      const time = node('time', relativeTime(date) || date);
       time.dateTime = date;
-      time.dataset.time = date + 'T00:00:00';
+      time.dataset.time = date;
       detail.append(node('code', sha), time);
       if (author) detail.append(document.createTextNode(' · '), node('span', author, 'commit-author'));
       li.append(node('strong', subject), detail);
