@@ -83,6 +83,13 @@ class BootstrapTests(unittest.TestCase):
         self.assertEqual(claude.read_text(encoding="utf-8"), "# Existing custom rules\n")
         self.assertIn(SESSION, (self.project / "AGENTS.md").read_text(encoding="utf-8"))
 
+    def test_stack_table_puts_javascript_in_the_frontend_row(self):
+        self.init_git()
+        self.bootstrap("--stack", "HTML, CSS, JavaScript, Node.js, Express")
+        table = (self.project / ".ai/architecture.md").read_text(encoding="utf-8")
+        self.assertIn("| Frontend | JavaScript |", table)
+        self.assertIn("| Backend | Express |", table)
+
     def test_effective_git_ignore_respects_negation_and_directory_patterns(self):
         self.init_git()
         ignore = self.project / ".gitignore"

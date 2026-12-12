@@ -465,12 +465,13 @@ def parse_stack(stack_str: str) -> tuple[str, str, str]:
 
     for part in parts:
         lower = part.lower()
+        # Frontend before backend: "java" is a substring of "javascript".
         if any(kw in lower for kw in db_keywords):
             database = part
-        elif any(kw in lower for kw in backend_keywords):
-            backend = part
         elif any(kw in lower for kw in frontend_keywords):
             frontend = part
+        elif any(kw in lower for kw in backend_keywords):
+            backend = part
         else:
             # Unclassified: put in backend by default
             if backend == "<!-- Framework -->":
