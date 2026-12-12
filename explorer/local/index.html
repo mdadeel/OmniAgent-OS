@@ -33,14 +33,6 @@
     </header>
     <div class="workspace">
       <aside class="sidebar" aria-label="Project memory navigation">
-        <div class="project">
-          <div class="project-icon" aria-hidden="true">
-            <svg class="icon" viewBox="0 0 24 24">
-              <path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5" />
-            </svg>
-          </div>
-          <div><strong id="side-title">Local workspace</strong><span>Project memory</span></div>
-        </div>
         <label class="search"
           ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="10.8" cy="10.8" r="5.8" />
@@ -59,19 +51,18 @@
         </div>
       </aside>
       <main id="main" class="page" tabindex="-1">
-        <div class="workspace-crumb">
-          <span>Local workspace</span><span aria-hidden="true">/</span
-          ><span id="folder-name">Project memory</span>
-        </div>
         <p id="loading" class="load-status" role="status">Loading project memory…</p>
         <div id="dashboard" hidden>
-          <header class="workspace-hero">
-            <div>
-              <p class="workspace-kicker">PROJECT MEMORY</p>
+          <header class="workspace-head">
+            <div class="workspace-title">
               <h1 id="project-title"></h1>
-              <p class="intro">
-                Read the handoff, browse project notes, and see what changed in <code>.ai/</code>.
-              </p>
+              <span id="status-badge" class="status-badge clean" hidden>
+                <span class="status-dot" aria-hidden="true"></span>
+                <span id="status-text">Clean</span>
+              </span>
+            </div>
+            <div class="workspace-meta">
+              <span id="branch"></span><span id="revision"></span><span id="sync-time"></span>
             </div>
             <button type="button" class="refresh-button" id="refresh">
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -79,10 +70,17 @@
               >Refresh
             </button>
           </header>
-          <div class="workspace-meta">
-            <span id="branch"></span><span id="revision"></span><span id="sync-time"></span>
-          </div>
           <p id="refresh-error" class="notice drift" role="alert" hidden></p>
+
+          <!-- Merge conflicts, deletions, unreadable notes: shown only when there are any -->
+          <section class="panel attention" id="attention" hidden aria-labelledby="attention-title">
+            <header class="panel-head">
+              <h2 id="attention-title">Needs attention</h2>
+              <span class="panel-sub" id="attention-count"></span>
+            </header>
+            <ul id="attention-list" class="attention-list"></ul>
+          </section>
+
           <div class="workspace-grid">
             <section class="panel reader" aria-labelledby="reader-title">
               <header class="reader-head">
@@ -105,7 +103,15 @@
               <p class="reader-alert" id="reader-alert" hidden></p>
               <article class="note-content" id="note-content"></article>
             </section>
-            <aside class="workspace-aside" aria-label="Project note activity">
+            <aside class="workspace-aside" aria-label="Handoff and note activity">
+              <!-- Fields parsed from the handoff's bold labels -->
+              <section class="panel briefing" id="briefing" hidden aria-labelledby="briefing-title">
+                <header class="panel-head">
+                  <h2 id="briefing-title">Current handoff</h2>
+                  <span class="panel-sub">From <code>session.md</code></span>
+                </header>
+                <dl class="briefing-grid" id="briefing-grid"></dl>
+              </section>
               <section class="panel activity-panel" aria-labelledby="changes-title">
                 <header>
                   <div class="activity-icon" aria-hidden="true">

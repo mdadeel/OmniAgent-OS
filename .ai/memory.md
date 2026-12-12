@@ -116,10 +116,12 @@ N/A — this is a template/tooling repository. No API endpoints exist.
 
 ## UI Conventions
 
-*Last Updated:* 2026-12-08
+*Last Updated:* 2026-12-12
 *Confidence:* FACT
 
-OmniAgent Explorer has a local read-only workspace viewer (`explorer/serve.py`) for each explicitly selected project and a separate static Memory Freshness walkthrough (`explorer/build.py`). The live viewer rereads Markdown notes under each project’s `.ai/` and displays Git status, per-note diffs, and `.ai/` commit history. The static build stays pinned and does not include a live workspace.
+OmniAgent Explorer has a local read-only workspace viewer (`explorer/serve.py`) for each explicitly selected project and a separate static Memory Freshness walkthrough (`explorer/build.py`). The live viewer rereads Markdown notes under each project’s `.ai/` and displays Git status, per-note diffs, and `.ai/` commit history, plus a badge for uncommitted and conflicted notes, a parsed handoff summary, and a list of notes that need attention. The static build stays pinned and does not include a live workspace.
+
+The live viewer uses a compact tool layout rather than a landing page: no hero, kicker, or introductory copy above the notes, and the open note starts on the first screen at laptop sizes. The owner rejected an earlier hero layout as not production grade (2026-12-12). There is no JavaScript test harness; check layout changes in a browser from 320 to 1920 px wide, and syntax-check `explorer/local/workspace.js` by copying it to a `.mjs` file and running `node --check` on the copy.
 
 ---
 

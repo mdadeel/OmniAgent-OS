@@ -99,9 +99,11 @@ class LocalExplorerTests(unittest.TestCase):
             with self.assertRaises(HTTPError) as error:
                 get(path)
             self.assertEqual(error.exception.code, code)
+            error.exception.close()
         with self.assertRaises(HTTPError) as error:
             urlopen(Request(base + "/api/workspace", headers={"Host": "other.test"}), timeout=5)
         self.assertEqual(error.exception.code, 403)
+        error.exception.close()
 
     def test_loose_notes_are_bounded_to_markdown_inside_ai(self):
         (self.alpha / ".ai/notes.txt").write_text("not Markdown", encoding="utf-8")
@@ -116,6 +118,51 @@ class LocalExplorerTests(unittest.TestCase):
         data = serve.project_snapshot(self.alpha, "guides/flow.md")
         self.assertEqual({note["path"] for note in data["notes"]}, {"session.md", "context.md", "guides/flow.md"})
         self.assertEqual(data["note"]["content"], "# Project walkthrough")
+
+    def test_project_without_notes_still_returns_a_workspace(self):
+        empty = self.root / "empty"
+        (empty / ".ai").mkdir(parents=True)
+        bare = self.root / "bare"
+        bare.mkdir()
+        for project in (empty, bare):
+            with self.subTest(project=project.name):
+                data = serve.project_snapshot(project, "session.md")
+                self.assertIsNone(data["note"])
+                self.assertEqual(data["notes"], [])
+                self.assertIsNone(data["summary"])
+
+    def test_snapshot_exposes_modified_author_and_handoff_summary(self):
+        self.git(self.alpha, "init", "-q")
+        self.commit(self.alpha, "Add Alpha memories")
+        data = serve.project_snapshot(self.alpha, "session.md")
+        for item in data["notes"]:
+            self.assertIn("modified", item)
+            if item["available"]:
+                # Three fraction digits are all that new Date() on the page is guaranteed to parse.
+                self.assertRegex(item["modified"], r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}\+00:00$")
+        self.assertTrue(data["history"])
+        self.assertIn("author", data["history"][0])
+        self.assertEqual(data["history"][0]["author"], "Explorer Test")
+        session_path = self.alpha / ".ai/session.md"
+        session_path.write_text(
+            "# Current task\n\n"
+            "- **Goal:** Ship the thing\n"
+            "- **Branch:** `main`\n"
+            "- **Next step:** Run tests\n"
+            "- **Blocker:** None\n"
+            "- **Checkpoint:** 2026-12-11 — started\n",
+            encoding="utf-8",
+        )
+        self.commit(self.alpha, "Update handoff")
+        data2 = serve.project_snapshot(self.alpha, "session.md")
+        # Two commits: every field must stay with its own entry.
+        self.assertEqual([entry["subject"] for entry in data2["history"]], ["Update handoff", "Add Alpha memories"])
+        self.assertEqual(data2["history"][0]["sha"], self.git(self.alpha, "rev-parse", "--short", "HEAD").stdout.strip())
+        self.assertEqual([entry["author"] for entry in data2["history"]], ["Explorer Test"] * 2)
+        self.assertIsNotNone(data2["summary"])
+        self.assertEqual(data2["summary"]["goal"], "Ship the thing")
+        self.assertEqual(data2["summary"]["next_step"], "Run tests")
+        self.assertEqual(data2["summary"]["blocker"], "None")
 
     def test_serving_on_all_interfaces_requires_insecure(self):
         base = [sys.executable, str(Path(serve.__file__)), "--project", str(self.alpha), "--host", "0.0.0.0"]

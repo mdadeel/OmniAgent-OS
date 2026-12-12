@@ -88,19 +88,28 @@ def git_details(root):
         state, path = item[:2], item[3:]
         if path.startswith(scope) and note_name(path[len(scope):]):
             changes[path[len(scope):]] = state
-    log = git(root, "log", "-12", "--format=%h%x00%cs%x00%s%x00", "--", ".ai/")
+    log = git(root, "log", "-12", "--format=%h%x00%cs%x00%an%x00%s%x00", "--", ".ai/")
     fields = text(log.stdout).strip("\n").removesuffix("\0").split("\0")
-    history = [{"sha": sha.strip(), "date": day, "subject": subject}
-               for sha, day, subject in zip(fields[::3], fields[1::3], fields[2::3])]
+    history = [{"sha": sha.strip(), "date": day, "author": author, "subject": subject}
+               for sha, day, author, subject in zip(fields[::4], fields[1::4], fields[2::4], fields[3::4])]
     return {"branch": branch or "Detached HEAD", "revision": revision, "scope": scope}, changes, tracked, history
 
 
 def project_snapshot(root, requested):
     files = note_files(root)
     repo, changes, tracked, history = git_details(root)
-    metadata = [{"path": name, "status": changes.get(name, ""), "tracked": name in tracked,
-                 "available": name in files} for name in sorted(set(files) | set(changes),
-                 key=lambda name: (PREFERRED.index(name) if name in PREFERRED else len(PREFERRED), name))][:MAX_NOTES]
+    metadata = []
+    for name in sorted(set(files) | set(changes),
+                       key=lambda n: (PREFERRED.index(n) if n in PREFERRED else len(PREFERRED), n))[:MAX_NOTES]:
+        modified = None
+        if name in files:
+            try:
+                # Milliseconds only: the page parses this with new Date().
+                modified = datetime.fromtimestamp(files[name].stat().st_mtime, timezone.utc).isoformat(timespec="milliseconds")
+            except OSError:
+                pass
+        metadata.append({"path": name, "status": changes.get(name, ""), "tracked": name in tracked,
+                         "available": name in files, "modified": modified})
     available = {item["path"] for item in metadata}
     name = requested if requested in available else (metadata[0]["path"] if metadata else None)
     title = root.name
@@ -114,6 +123,20 @@ def project_snapshot(root, requested):
         except OSError:
             pass
     note = None
+    summary = None
+    session = files.get("session.md")
+    if session:
+        try:
+            content, _ = excerpt(session)
+            fields = {}
+            for key in ("Goal", "Branch", "Checkpoint", "Next step", "Blocker"):
+                match = re.search(r"^\s*-\s*\*\*" + re.escape(key) + r":\*\*\s*(.+)$", content, re.M)
+                if match:
+                    fields[key.lower().replace(" ", "_")] = match.group(1).strip()
+            if fields:
+                summary = fields
+        except OSError:
+            pass
     if name:
         current, truncated, modified, error = "", False, None, None
         if name in files:
@@ -145,8 +168,8 @@ def project_snapshot(root, requested):
         note = {"path": name, "content": current, "modified": modified, "truncated": truncated,
                 "available": name in files, "error": error, "diff": patch,
                 "diffTruncated": len(patch) == 500}
-    return {"title": title, "folder": root.name, "git": repo, "notes": metadata, "note": note,
-            "history": history, "limited": len(metadata) == MAX_NOTES}
+    return {"title": title, "git": repo, "notes": metadata, "note": note,
+            "history": history, "limited": len(metadata) == MAX_NOTES, "summary": summary}
 
 
 class ExplorerServer(ThreadingHTTPServer):

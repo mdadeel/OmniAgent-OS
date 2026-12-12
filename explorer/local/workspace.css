@@ -1,15 +1,6 @@
-.workspace-crumb {
-  display: flex;
-  gap: 9px;
-  align-items: center;
-  color: var(--muted);
-  font-size: 13px;
-  margin-bottom: 23px;
-}
-.workspace-crumb span:last-child {
-  color: var(--ink);
-  font-weight: 600;
-  overflow-wrap: anywhere;
+/* The bar spans the viewport; line its contents up with the centred workspace. */
+.topbar {
+  padding-inline: max(32px, calc((100% - 1700px) / 2));
 }
 .project-picker select {
   max-width: 250px;
@@ -28,8 +19,11 @@
   height: calc(100vh - 67px);
   overflow: auto;
 }
-.sidebar .project {
-  overflow-wrap: anywhere;
+.sidebar,
+#note-list,
+.note-content pre,
+.note-content .md-table {
+  scrollbar-width: thin;
 }
 .sidebar-foot {
   margin-top: auto;
@@ -38,6 +32,8 @@
   line-height: 1.5;
 }
 .feature-nav {
+  /* Let the sidebar scroll as a whole; a shrinking list painted over the footer. */
+  flex: none;
   min-height: 0;
   margin-bottom: 20px;
 }
@@ -48,6 +44,8 @@
   margin: 0;
 }
 .note-link {
+  /* Keeps the absolutely positioned status text inside the list's scroller. */
+  position: relative;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -81,11 +79,27 @@
   border-radius: 50%;
   background: #aa5c29;
 }
-.workspace-hero {
+/* Page header: project, note status, branch, refresh */
+.workspace-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 16px;
+  margin-bottom: 16px;
+}
+.workspace-title {
   display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 20px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  min-width: 0;
+}
+.workspace-title h1 {
+  font-size: 24px;
+  font-weight: 740;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
 }
 .workspace-kicker {
   letter-spacing: 0.09em;
@@ -93,18 +107,9 @@
   font-weight: 740;
   color: var(--accent-dark);
 }
-.workspace-hero h1 {
-  font-size: clamp(32px, 4vw, 49px);
-  font-weight: 740;
-  line-height: 1.1;
-  letter-spacing: -0.055em;
-  margin: 7px 0 0;
-  overflow-wrap: anywhere;
-}
-.workspace-hero .intro {
-  margin-top: 8px;
-}
 .refresh-button {
+  grid-column: 2;
+  grid-row: 1 / 3;
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -129,7 +134,6 @@
   align-items: center;
   gap: 7px 12px;
   flex-wrap: wrap;
-  margin: 16px 0 23px;
   color: var(--muted);
   font-size: 12px;
 }
@@ -201,6 +205,9 @@
 .reader-views button:hover {
   color: var(--accent-dark);
 }
+#copy-resume {
+  min-height: 24px;
+}
 .reader-alert {
   background: #fff6ea;
   color: #673b1d;
@@ -212,6 +219,10 @@
   color: var(--body);
   font-size: 14px;
   overflow-wrap: anywhere;
+}
+/* Keep prose lines readable on wide screens; tables and code use the full card. */
+.note-content > :not(pre):not(.md-table):not(.diff) {
+  max-width: 80ch;
 }
 .note-content > * + * {
   margin-top: 12px;
@@ -317,7 +328,7 @@
   letter-spacing: -0.02em;
 }
 .activity-panel header p {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   margin-top: 2px;
 }
@@ -374,7 +385,7 @@
 }
 .change-status {
   flex: none;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 650;
   padding: 3px 6px;
   background: #fff1e3;
@@ -416,12 +427,190 @@
   max-width: calc(100% - 36px);
   z-index: 3;
 }
+
+/* Status badge (page header) */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+}
+.status-badge.clean {
+  background: #edf4f1;
+  color: #295b4b;
+}
+.status-badge.dirty {
+  background: #fff1e3;
+  color: #764019;
+}
+.status-badge.conflict {
+  background: #fcece9;
+  color: #912e2b;
+}
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+/* Panel header (briefing / attention) */
+.panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.panel-sub {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+.panel-sub code {
+  font-family: var(--mono);
+  font-size: 12px;
+  background: var(--bg);
+  padding: 1px 5px;
+  border-radius: 4px;
+  border: 1px solid var(--line-soft);
+}
+
+/* Briefing (handoff), a card in the side column */
+.briefing {
+  padding: 15px 17px 17px;
+}
+.briefing .panel-head {
+  margin-bottom: 12px;
+}
+.briefing-grid {
+  display: grid;
+  margin: 0;
+}
+.briefing-grid dt {
+  margin-top: 12px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.briefing-grid dt:first-child {
+  margin-top: 0;
+}
+.briefing-grid dd {
+  margin: 3px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--body);
+  overflow-wrap: anywhere;
+}
+.briefing-grid dd code {
+  font-family: var(--mono);
+  font-size: 12px;
+  background: var(--tint);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+/* Attention strip: spans both columns above the note */
+.attention {
+  margin-bottom: 16px;
+  padding: 13px 17px 15px;
+  border-color: #f2d5d0;
+  background: #fffaf9;
+}
+.attention .panel-head {
+  margin-bottom: 10px;
+  align-items: center;
+}
+.attention h2,
+.briefing h2 {
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+.attention-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+}
+.attention-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.attention-item.critical {
+  color: #912e2b;
+  font-weight: 600;
+}
+.attention-item.warn {
+  color: #764019;
+}
+.attention-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+.attention-item.critical .attention-dot {
+  background: #c0392b;
+}
+.attention-item.warn .attention-dot {
+  background: #d4820a;
+}
+.attention-link {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 4px;
+}
+.attention-link:hover {
+  background: var(--tint);
+}
+.attention-more {
+  color: var(--muted);
+  font-size: 12px;
+  padding-left: 16px;
+}
+
+/* Note modified time */
+.note-time {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+  flex: none;
+}
+
+.commit-author {
+  color: var(--muted);
+  font-size: 12px;
+}
+
 @media (max-width: 1000px) {
   .workspace-grid {
     grid-template-columns: 1fr;
   }
+  /* Two cards per row; a third fills its own row instead of leaving a gap. */
   .workspace-aside {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .workspace-aside > * {
+    flex: 1 1 260px;
   }
 }
 @media (max-width: 700px) {
@@ -448,29 +637,25 @@
   .note-link span:first-child {
     overflow-wrap: normal;
   }
-  .workspace-crumb {
-    margin-bottom: 14px;
+  .topbar {
+    padding-inline: 15px;
   }
   .project-picker select {
     max-width: 140px;
   }
-  .workspace-hero {
-    align-items: flex-start;
-    gap: 8px;
+  .sidebar .search {
+    grid-column: 1 / -1;
   }
-  .workspace-hero .intro {
-    font-size: 14px;
+  .workspace-title h1 {
+    font-size: 20px;
   }
   .refresh-button {
     font-size: 12px;
     gap: 3px;
     padding: 5px 6px;
   }
-  .workspace-meta {
-    margin-bottom: 15px;
-  }
-  .workspace-aside {
-    grid-template-columns: 1fr;
+  .workspace-aside > * {
+    flex-basis: 100%;
   }
   .reader-head,
   .note-content {
@@ -478,5 +663,9 @@
   }
   .reader-toolbar {
     padding-inline: 8px;
+  }
+  .attention,
+  .briefing {
+    padding-inline: 13px;
   }
 }

@@ -36,7 +36,7 @@ function statusName(item) {
   const { status } = item;
   if (!status) return item.tracked ? 'Tracked' : 'Local only';
   if (status === '??') return 'Untracked';
-  if (['DD', 'AU', 'UD', 'UA', 'DU', 'AA', 'UU'].includes(status)) return 'Merge conflict';
+  if (isConflict(status)) return 'Merge conflict';
   const names = { A: 'Added', D: 'Deleted', M: 'Modified', T: 'Type changed' };
   const [index, worktree] = status;
   return [
@@ -45,6 +45,35 @@ function statusName(item) {
   ]
     .filter(Boolean)
     .join(' / ');
+}
+
+function relativeTime(iso) {
+  if (!iso) return '';
+  const then = new Date(iso);
+  if (Number.isNaN(then.getTime())) return '';
+  const seconds = Math.round((Date.now() - then.getTime()) / 1000);
+  if (seconds < 60) return 'just now';
+  // Count whole units; rounding would show "2d ago" for last night's commit.
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.floor(hours / 24);
+  if (days < 30) return `${days}d ago`;
+  return then.toLocaleDateString();
+}
+
+// Relative labels age on their own, so refresh them on every poll instead of
+// only when the note list or history is redrawn.
+function tickTimes() {
+  for (const element of document.querySelectorAll('[data-time]')) {
+    const label = relativeTime(element.dataset.time);
+    if (label && label !== element.textContent) element.textContent = label;
+  }
+}
+
+function isConflict(status) {
+  return ['DD', 'AU', 'UD', 'UA', 'DU', 'AA', 'UU'].includes(status);
 }
 
 function inline(target, source) {
@@ -144,6 +173,98 @@ function markdown(source) {
   return result;
 }
 
+function drawBriefing(data) {
+  const brief = $('briefing');
+  const grid = $('briefing-grid');
+  // The handoff note already shows these fields; summarize it only beside other notes.
+  if (!data.summary?.goal || data.note?.path === 'session.md') {
+    brief.hidden = true;
+    return;
+  }
+  brief.hidden = false;
+  const rows = [
+    ['Goal', data.summary.goal],
+    ['Next step', data.summary.next_step],
+    ['Blocker', data.summary.blocker],
+    ['Checkpoint', data.summary.checkpoint],
+  ].filter(([, v]) => v);
+  grid.replaceChildren(
+    ...rows.map(([term, value]) => {
+      const dt = node('dt', term);
+      const dd = node('dd', undefined);
+      inline(dd, value);
+      return [dt, dd];
+    }).flat(),
+  );
+}
+
+function drawAttention(data) {
+  const panel = $('attention');
+  const list = $('attention-list');
+  const items = [];
+  if (data.note && data.note.error) {
+    items.push({ level: 'critical', text: `Could not read ${data.note.path}: ${data.note.error}` });
+  }
+  for (const item of data.notes) {
+    if (isConflict(item.status)) {
+      items.push({ level: 'critical', text: `Merge conflict in ${item.path}`, path: item.path,
+        label: `View merge conflict in ${item.path}` });
+    } else if (item.status && item.status.includes('D') && !item.available) {
+      items.push({ level: 'warn', text: `${item.path} was deleted`, path: item.path,
+        label: `View deleted note ${item.path}` });
+    }
+  }
+  if (data.note && data.note.truncated) {
+    items.push({ level: 'warn', text: `${data.note.path} exceeds the preview limit, so its text or diff may be cut short. Open locally for the full file.` });
+  }
+  // Show the most severe first, then cap the list to avoid alert fatigue.
+  items.sort((a, b) => (a.level === 'critical' ? 0 : 1) - (b.level === 'critical' ? 0 : 1));
+  const visible = items.slice(0, 3);
+  const count = items.length - visible.length;
+  panel.hidden = visible.length === 0;
+  if (visible.length) {
+    $('attention-count').textContent = items.length > 1 ? `${items.length} items` : '';
+    list.replaceChildren(...visible.map((item) => {
+      const li = node('li', undefined, `attention-item ${item.level}`);
+      const dot = node('span', undefined, 'attention-dot');
+      dot.setAttribute('aria-hidden', 'true');
+      li.append(dot, node('span', item.text));
+      if (item.path) {
+        const btn = node('button', 'View', 'attention-link');
+        btn.type = 'button';
+        btn.setAttribute('aria-label', item.label);
+        btn.addEventListener('click', () => select(item.path, 'diff', true));
+        li.append(btn);
+      }
+      return li;
+    }));
+    if (count > 0) list.append(node('li', `+ ${count} more`, 'attention-more'));
+  }
+}
+
+function drawStatusBadge(data) {
+  const badge = $('status-badge');
+  const text = $('status-text');
+  if (!data.git) {
+    badge.hidden = true;
+    return;
+  }
+  badge.hidden = false;
+  badge.title = 'Git status of the Markdown notes under .ai/ only';
+  const conflicts = data.notes.filter((n) => isConflict(n.status)).length;
+  const changed = data.notes.filter((n) => n.status).length;
+  if (conflicts > 0) {
+    badge.className = 'status-badge conflict';
+    text.textContent = `${conflicts} note${conflicts > 1 ? 's' : ''} in conflict`;
+  } else if (changed > 0) {
+    badge.className = 'status-badge dirty';
+    text.textContent = `${changed} uncommitted note${changed > 1 ? 's' : ''}`;
+  } else {
+    badge.className = 'status-badge clean';
+    text.textContent = 'Notes clean';
+  }
+}
+
 function drawNotes(data) {
   const filter = $('note-search').value.trim().toLowerCase();
   const next = JSON.stringify([data.notes, filter, selected]);
@@ -165,6 +286,11 @@ function drawNotes(data) {
       button.dataset.note = item.path;
       if (item.path === selected) button.setAttribute('aria-current', 'true');
       button.append(node('span', label(item.path)));
+      if (item.modified) {
+        const stamp = node('span', relativeTime(item.modified), 'note-time');
+        stamp.dataset.time = item.modified;
+        button.append(stamp);
+      }
       if (item.status) {
         const mark = node('span', undefined, 'mark');
         mark.setAttribute('aria-hidden', 'true');
@@ -182,7 +308,11 @@ function drawReader(data) {
   const meta = data.notes.find((item) => item.path === note?.path);
   $('reader-title').textContent = note ? label(note.path) : 'No project notes yet';
   $('reader-path').textContent = note ? `.ai/${note.path}` : '';
-  $('reader-kind').textContent = note?.path === 'session.md' ? 'CURRENT WORK' : 'PROJECT NOTE';
+  $('reader-kind').textContent = !note
+    ? 'PROJECT MEMORY'
+    : note.path === 'session.md'
+      ? 'CURRENT WORK'
+      : 'PROJECT NOTE';
   $('reader-toolbar').hidden = !note;
   $('reader-status').hidden = !meta;
   $('reader-status').classList.toggle('clean', !meta?.status);
@@ -279,12 +409,14 @@ function drawActivity(data) {
     ? 'No commits have touched .ai/ on this branch yet.'
     : 'Git commit history is unavailable.';
   $('commit-list').replaceChildren(
-    ...data.history.map(({ sha, date, subject }) => {
+    ...data.history.map(({ sha, date, author, subject }) => {
       const li = node('li');
       const detail = node('p');
-      const time = node('time', date);
+      const time = node('time', relativeTime(date + 'T00:00:00') || date);
       time.dateTime = date;
+      time.dataset.time = date + 'T00:00:00';
       detail.append(node('code', sha), time);
+      if (author) detail.append(document.createTextNode(' · '), node('span', author, 'commit-author'));
       li.append(node('strong', subject), detail);
       return li;
     }),
@@ -310,16 +442,19 @@ async function update({ focus = false } = {}) {
     selected = data.note?.path || 'session.md';
     snapshot = data;
     drawNotes(data);
+    tickTimes();
     const next = JSON.stringify([data, mode]);
     if (next !== fingerprint) {
       fingerprint = next;
       $('project-title').textContent = data.title;
-      $('side-title').textContent = data.title;
-      $('folder-name').textContent = data.folder;
       $('branch').textContent = data.git?.branch || 'No Git repository';
       $('revision').textContent = data.git?.revision ? `HEAD ${data.git.revision}` : '';
       drawReader(data);
+      document.title = `${data.note ? label(data.note.path) : 'Project memory'} · ${data.title} · OmniAgent Explorer`;
       drawActivity(data);
+      drawBriefing(data);
+      drawAttention(data);
+      drawStatusBadge(data);
     }
     if (focus) {
       $('reader-title').tabIndex = -1;
