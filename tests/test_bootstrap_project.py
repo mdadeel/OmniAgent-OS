@@ -1,5 +1,8 @@
 """Installer and Git transport checks; no model account or network needed."""
 
+import json
+import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -89,6 +92,41 @@ class BootstrapTests(unittest.TestCase):
         table = (self.project / ".ai/architecture.md").read_text(encoding="utf-8")
         self.assertIn("| Frontend | JavaScript |", table)
         self.assertIn("| Backend | Express |", table)
+
+    def test_freshness_tooling_is_copied_only_on_request(self):
+        tooling = ("scripts/check-memory-freshness.py", "scripts/pre-commit", "scripts/install-hooks.sh",
+                   ".github/workflows/memory-freshness.yml")
+        self.init_git()
+        self.bootstrap()
+        self.assertFalse(any((self.project / rel).exists() for rel in tooling))
+
+        kept = self.project / "scripts/pre-commit"
+        kept.parent.mkdir()
+        kept.write_text("#!/bin/sh\n# project's own hook\n", encoding="utf-8")
+        self.bootstrap("--with-freshness")
+        self.assertEqual(kept.read_text(encoding="utf-8"), "#!/bin/sh\n# project's own hook\n")
+        for rel in tooling[:1] + tooling[2:]:
+            with self.subTest(rel=rel):
+                self.assertEqual((self.project / rel).read_bytes(), (ROOT / rel).read_bytes())
+        if os.name == "posix":
+            self.assertTrue(os.access(self.project / "scripts/install-hooks.sh", os.X_OK))
+
+    def test_copied_checker_and_hook_installer_work_in_the_target(self):
+        self.init_git()
+        self.bootstrap("--with-freshness")
+        checker = subprocess.run(
+            [sys.executable, "-B", "scripts/check-memory-freshness.py", "--json"],
+            cwd=self.project, capture_output=True, text=True, encoding="utf-8", check=True,
+        )
+        report = json.loads(checker.stdout)
+        self.assertEqual(Path(report["file"]), (self.project / ".ai/memory.md").resolve())
+        self.assertGreater(report["total_sections"], 0)
+        if os.name != "posix" or not shutil.which("sh"):
+            self.skipTest("hook installer needs a POSIX shell")
+        subprocess.run(["sh", "scripts/install-hooks.sh"], cwd=self.project, capture_output=True, check=True)
+        hook = self.project / ".git/hooks/pre-commit"
+        self.assertTrue(hook.is_symlink())
+        self.assertEqual(hook.resolve(), (self.project / "scripts/pre-commit").resolve())
 
     def test_effective_git_ignore_respects_negation_and_directory_patterns(self):
         self.init_git()
