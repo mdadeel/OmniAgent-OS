@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-AI Workspace OS — Project Bootstrap
+OmniAgent OS — Project Bootstrap
 
 Generates CLAUDE.md, AGENTS.md, and a shared .ai/ handoff for any project.
 Prompts for project details and fills in all placeholders automatically.
@@ -613,7 +613,7 @@ def main() -> int:
 
     print()
     print("┌──────────────────────────────────────────────┐")
-    print("│  AI Workspace OS — Project Bootstrap         │")
+    print("│  OmniAgent OS — Project Bootstrap            │")
     print("└──────────────────────────────────────────────┘")
     print()
 
@@ -762,7 +762,7 @@ def main() -> int:
     if add_tasks_ignore:
         with gitignore_path.open("a", encoding="utf-8") as output:
             prefix = "\n" if ignore_text else ""
-            output.write(f"{prefix}# AI Workspace OS — optional local tasks\n{TASKS_IGNORE}\n")
+            output.write(f"{prefix}# OmniAgent OS — optional local tasks\n{TASKS_IGNORE}\n")
 
     # ── Report ────────────────────────────────────────────────────────────────
 

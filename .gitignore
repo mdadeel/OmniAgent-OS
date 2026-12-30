@@ -5,6 +5,15 @@ db.sqlite3
 
 # Local/temp files
 *.log
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.ruff_cache/
+
+# Scratch
 tmp/
 temp/
 
