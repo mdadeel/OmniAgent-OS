@@ -13,7 +13,6 @@ Exit code is 0 unless --fail-over-budget is passed and the budget is exceeded.
 import argparse
 import json
 import math
-import os
 import re
 import sys
 from datetime import date, datetime
@@ -51,9 +50,9 @@ STATE_FILES = {".ai/session.md", ".ai/decisions.md"}
 
 PATH_RE = re.compile(r"`([^`\n]{3,120})`")
 ISO_DATE_RE = re.compile(r"(20\d{2})-(\d{2})-(\d{2})")
-ABS_PATH_RE = re.compile(r"(^|[\s`(\"'])(/(?:home|Users|root|mnt|opt)/[^\s`)\"']+|(?:[A-Za-z]:\\\\|C:\\\\)[^\s`)\"']+)")
+ABS_PATH_RE = re.compile(r"(^|[\s`(\"'])(/(?:home|Users|root|mnt|opt)/[^\s`)\"']+|[A-Za-z]:\\[^\s`)\"']+)")
 POLARITY = {
-    "always": 1, "must": 1, "required": 1, "require": 1, "required": 1, "never": -1,
+    "always": 1, "must": 1, "required": 1, "require": 1, "never": -1,
     "avoid": -1, "don't": -1, "do not": -1, "skip": -1, "no": -1,
 }
 PATHLIKE_EXT = (".md", ".py", ".js", ".ts", ".tsx", ".jsx", ".sh", ".json", ".yml",
@@ -69,7 +68,10 @@ def discover(root):
     found = []
     for pattern, tool, always in INSTRUCTION_FILES:
         for path in sorted(root.glob(pattern)):
-            if path.is_file() and not any(p in SKIP_DIRS for p in path.parts):
+            # Only folders inside the audited repo count; a parent folder named
+            # "build" or "vendor" must not hide the whole repo.
+            inside = path.relative_to(root).parts
+            if path.is_file() and not any(p in SKIP_DIRS for p in inside):
                 found.append((path, tool, always))
     seen, unique = set(), []
     for path, tool, always in found:
