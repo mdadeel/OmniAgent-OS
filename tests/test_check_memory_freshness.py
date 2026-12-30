@@ -140,17 +140,26 @@ class FreshnessCheckerTests(unittest.TestCase):
         self.write(memory(section("Old", updated="2025-01-01")))
         result = self.run_checker("--fix")
         self.assertEqual(result.returncode, 0)
-        self.assertIn("1 section(s) tagged as stale", result.stdout)
+        self.assertIn("1 section(s) marked for review", result.stdout)
         self.assertIn("Old", result.stdout)
 
-    def test_tagged_sections_do_not_fail_ci(self):
-        # Behaviour on main before the --fix change: tagged sections pass --ci.
+    def test_marked_sections_keep_failing_ci_until_reviewed(self):
         self.write(memory(section("Old", updated="2025-01-01")))
         self.assertEqual(self.run_checker("--ci").returncode, 1)
-        self.run_checker("--fix")
+        result = self.run_checker("--fix", "--ci")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("marked for review", result.stdout)
         code, report = self.report("--ci")
-        self.assertEqual((code, report["already_stale"], report["needs_attention"]), (0, 1, 0))
+        self.assertEqual((code, report["already_stale"], report["needs_attention"]), (1, 1, 1))
+        self.assertEqual(self.run_checker().returncode, 0)
 
+        # A person verifies the note, re-dates it and deletes the lines --fix added.
+        lines = self.path.read_text(encoding="utf-8").splitlines(keepends=True)
+        kept = [line.replace("2025-01-01", "2026-06-29") for line in lines
+                if "Stale Since" not in line and "needs verification" not in line]
+        self.path.write_text("".join(kept), encoding="utf-8")
+        code, report = self.report("--ci")
+        self.assertEqual((code, self.statuses(report)), (0, {"Old": "FRESH"}))
 
 if __name__ == "__main__":
     unittest.main()

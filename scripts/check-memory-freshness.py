@@ -9,11 +9,15 @@ entries that need verification.
 Usage:
     python scripts/check-memory-freshness.py                        # basic check
     python scripts/check-memory-freshness.py --ci                   # exit 1 if stale
-    python scripts/check-memory-freshness.py --fix                  # auto-tag stale sections
+    python scripts/check-memory-freshness.py --fix                  # mark stale sections for review
     python scripts/check-memory-freshness.py --days 60              # custom threshold
     python scripts/check-memory-freshness.py --path path/to/memory.md
     python scripts/check-memory-freshness.py --verbose              # show all sections
     python scripts/check-memory-freshness.py --json                 # machine-readable output
+
+A section that --fix tagged (Stale Since) still counts as needing attention,
+so --ci keeps failing until a person verifies it, updates its Last Updated
+date and deletes the lines --fix added.
 
 Designed for CI pipelines (GitHub Actions, pre-commit hooks, etc.).
 Zero external dependencies — Python 3.9+ stdlib only.
@@ -60,7 +64,9 @@ class ReportRow(NamedTuple):
 
 DEFAULT_THRESHOLD_DAYS = 30
 DEFAULT_PATH = ".ai/memory.md"
-ISSUE_STATUSES = ("STALE", "NO_DATE", "UNKNOWN")
+ISSUE_STATUSES = ("STALE", "NO_DATE", "UNKNOWN")  # what --fix tags
+REVIEW_HINT = ("verify it, update Last Updated, then delete the "
+               "'needs verification' and Stale Since lines")
 
 
 # ─── Parsing ─────────────────────────────────────────────────────────────────
@@ -198,7 +204,8 @@ def analyze_sections(
                 last_updated=sec.last_updated.strftime("%Y-%m-%d") if sec.last_updated else "—",
                 days_ago=days,
                 confidence=sec.confidence,
-                detail=f"Stale since {sec.stale_since.strftime('%Y-%m-%d')} ({days} days ago)",
+                detail=f"Marked for review since {sec.stale_since.strftime('%Y-%m-%d')} "
+                       f"({days} days ago); {REVIEW_HINT}",
             ))
             continue
 
@@ -421,11 +428,11 @@ def print_summary(rows: list[ReportRow]) -> None:
     unknown = sum(1 for r in rows if r.status == "UNKNOWN")
     already_stale = sum(1 for r in rows if r.status == "ALREADY_STALE")
 
-    total_issues = stale + no_date + unknown
+    total_issues = stale + no_date + unknown + already_stale
 
     print("─" * 60)
     print(f"  Summary: {fresh} fresh, {stale} stale, {no_date} missing date, "
-          f"{unknown} UNKNOWN, {already_stale} already stale")
+          f"{unknown} UNKNOWN, {already_stale} marked for review")
     print()
 
     if total_issues == 0:
@@ -445,7 +452,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
             "Examples:\n"
             "  %(prog)s                          # basic check\n"
             "  %(prog)s --ci                     # exit 1 if stale\n"
-            "  %(prog)s --fix                    # auto-tag stale sections\n"
+            "  %(prog)s --fix                    # mark stale sections for review\n"
             "  %(prog)s --days 60                # custom threshold\n"
             "  %(prog)s --path .ai/memory.md     # custom path\n"
             "  %(prog)s --verbose                # show all sections\n"
@@ -462,11 +469,13 @@ def build_arg_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--ci", action="store_true",
-        help="CI mode: exit code 1 if any stale entries found",
+        help="CI mode: exit code 1 if any section is stale, undated, UNKNOWN or marked for review",
     )
     parser.add_argument(
         "--fix", action="store_true",
-        help="Auto-tag stale sections with UNKNOWN Confidence and Stale Since date (modifies file in-place; use --dry-run to preview)",
+        help=("Mark stale, undated and UNKNOWN sections for review by adding 'needs verification' "
+              "and Stale Since lines (modifies the file; use --dry-run to preview). Marked sections "
+              "still fail --ci until a person verifies them and removes those lines"),
     )
     parser.add_argument(
         "--dry-run", action="store_true",
@@ -562,18 +571,18 @@ def main() -> int:
     if args.dry_run:
         stale_headings = [r for r in rows if r.status in ISSUE_STATUSES and r.heading]
         if stale_headings:
-            print("  🔍 DRY RUN — would tag the following sections as stale:")
+            print("  🔍 DRY RUN — would mark the following sections for review:")
             print()
             for r in stale_headings:
                 print(f"      • {r.heading}")
             print()
-            print(f"  Would tag {len(stale_headings)} section(s). Use --fix to apply.")
+            print(f"  Would mark {len(stale_headings)} section(s). Use --fix to apply.")
         else:
-            print("  🔍 DRY RUN — no sections would be tagged.")
+            print("  🔍 DRY RUN — no sections would be marked.")
         print()
 
     if fixed is not None:
-        print(f"  🔧 Auto-fix: {fixed} section(s) tagged as stale.")
+        print(f"  🔧 --fix: {fixed} section(s) marked for review. They still need attention: {REVIEW_HINT}.")
         print()
 
     # Print sections needing attention
@@ -602,7 +611,8 @@ def count_statuses(rows: list[ReportRow]) -> dict[str, int]:
         "unknown": sum(1 for r in rows if r.status == "UNKNOWN"),
         "already_stale": sum(1 for r in rows if r.status == "ALREADY_STALE"),
     }
-    counts["needs_attention"] = counts["stale"] + counts["missing_date"] + counts["unknown"]
+    counts["needs_attention"] = (counts["stale"] + counts["missing_date"] + counts["unknown"]
+                                 + counts["already_stale"])
     return counts
 
 

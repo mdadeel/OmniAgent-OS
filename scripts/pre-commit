@@ -36,11 +36,11 @@ fi
 echo "pre-commit: 🔍 Checking memory freshness..."
 if ! python3 "$CHECK_SCRIPT" --path "$MEMORY_FILE" --days 30 --ci; then
     echo ""
-    echo "pre-commit: ❌ Stale entries found in .ai/memory.md."
-    echo "pre-commit:   1. Run 'python3 scripts/check-memory-freshness.py --fix --dry-run' to preview."
-    echo "pre-commit:   2. Run 'python3 scripts/check-memory-freshness.py --fix' to auto-tag stale entries."
-    echo "pre-commit:   3. Review and update the affected sections, then commit again."
-    echo "pre-commit:   4. To bypass this check: git commit --no-verify"
+    echo "pre-commit: ❌ Sections in .ai/memory.md need review."
+    echo "pre-commit:   1. Verify each listed section against the code and update its Last Updated date."
+    echo "pre-commit:   2. Optional: 'python3 scripts/check-memory-freshness.py --fix' marks them for review;"
+    echo "pre-commit:      marked sections keep failing until you verify them and delete the lines it added."
+    echo "pre-commit:   3. Commit again. To bypass this check: git commit --no-verify"
     exit 1
 fi
 

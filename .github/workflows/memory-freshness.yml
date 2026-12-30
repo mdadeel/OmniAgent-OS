@@ -53,5 +53,5 @@ jobs:
       - name: Fail if stale entries found
         if: steps.check.outcome == 'failure'
         run: |
-          echo "❌ Stale entries found in .ai/memory.md. Run 'python scripts/check-memory-freshness.py --fix' to auto-tag them, then review and update the affected sections."
+          echo "Sections in .ai/memory.md need review. Verify each listed section against the code and update its Last Updated date. --fix only marks sections for review; they keep failing until verified."
           exit 1
