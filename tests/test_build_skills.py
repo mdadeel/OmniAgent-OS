@@ -79,5 +79,17 @@ class InvalidSkillTests(unittest.TestCase):
         self.assertIn("sample-skill: SKILL.md has no YAML frontmatter", out.getvalue())
 
 
+    def test_script_without_shebang_is_a_warning(self):
+        scratch = tempfile.TemporaryDirectory()
+        self.addCleanup(scratch.cleanup)
+        skill = Path(scratch.name) / "sample-skill"
+        (skill / "scripts").mkdir(parents=True)
+        (skill / "SKILL.md").write_text(FRONTMATTER + "Run `scripts/a.py` or `scripts/b.py`.\n", encoding="utf-8")
+        (skill / "scripts/a.py").write_text("#!/usr/bin/env python3\nprint('a')\n", encoding="utf-8")
+        (skill / "scripts/b.py").write_text("print('b — no shebang')\n", encoding="utf-8")
+        errors, warnings, _ = self.build.check_skill(skill)
+        self.assertEqual(errors, [])
+        self.assertEqual([w for w in warnings if "shebang" in w], ["sample-skill: scripts/b.py has no shebang"])
+
 if __name__ == "__main__":
     unittest.main()

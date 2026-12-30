@@ -74,7 +74,7 @@ def check_skill(path):
     if not skill_md.exists():
         return [f"{name}: missing SKILL.md"], [], ""
 
-    text = skill_md.read_text()
+    text = skill_md.read_text(encoding="utf-8")
     fm, body = parse_frontmatter(text)
 
     if fm is None:
@@ -135,8 +135,8 @@ def check_skill(path):
 
     # scripts must be executable python or clearly documented
     for script in (path / "scripts").glob("*.py") if (path / "scripts").exists() else []:
-        src = script.read_text()
-        if "#!/usr/bin/env python" not in src.splitlines()[0:1] and not src.startswith("#!"):
+        src = script.read_text(encoding="utf-8")
+        if not src.startswith("#!"):
             warnings.append(f"{name}: scripts/{script.name} has no shebang")
 
     # size sanity: a marketplace skill should stay well under a few MB
@@ -161,7 +161,7 @@ def build(path, out_dir, licence=""):
             arc = Path(path.name) / file.relative_to(path)
             zf.write(file, arc.as_posix())
         if source and source.exists():
-            zf.writestr(f"{path.name}/LICENSE.txt", source.read_text())
+            zf.writestr(f"{path.name}/LICENSE.txt", source.read_text(encoding="utf-8"))
     # verify the licence actually landed in the archive
     with zipfile.ZipFile(target) as zf:
         names = zf.namelist()

@@ -89,7 +89,7 @@ def collect(date):
     history = []
     shallow = git("rev-parse", "--is-shallow-repository") == "true"
     shallow_file = ROOT / git("rev-parse", "--git-path", "shallow")
-    boundary = set(shallow_file.read_text().splitlines()) if shallow and shallow_file.exists() else set()
+    boundary = set(shallow_file.read_text(encoding="utf-8").splitlines()) if shallow and shallow_file.exists() else set()
     log = git("log", "--no-merges", "-8", "--format=%H%x09%cs%x09%s", commit, "--", *activity_paths)
     for row in log.splitlines():
         sha, day, message = row.split("\t", 2)
