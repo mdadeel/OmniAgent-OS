@@ -16,7 +16,7 @@ Usage:
     python scripts/check-memory-freshness.py --json                 # machine-readable output
 
 Designed for CI pipelines (GitHub Actions, pre-commit hooks, etc.).
-Zero external dependencies — Python 3.8+ stdlib only.
+Zero external dependencies — Python 3.9+ stdlib only.
 """
 
 from __future__ import annotations
@@ -25,8 +25,10 @@ import argparse
 import json
 import os
 import re
+import stat
 import sys
-from datetime import datetime, timedelta, timezone
+import tempfile
+from datetime import datetime, timezone
 from typing import NamedTuple
 
 
@@ -58,10 +60,7 @@ class ReportRow(NamedTuple):
 
 DEFAULT_THRESHOLD_DAYS = 30
 DEFAULT_PATH = ".ai/memory.md"
-STALE_TEMPLATE = """\
-- **Confidence:** UNKNOWN — needs verification
-- **Stale Since:** {date}
-"""
+ISSUE_STATUSES = ("STALE", "NO_DATE", "UNKNOWN")
 
 
 # ─── Parsing ─────────────────────────────────────────────────────────────────
@@ -78,7 +77,6 @@ STALE_SINCE_RE = re.compile(
     r"\*{1,2}Stale Since:\*{1,2}\s*(\d{4})-(\d{2})-(\d{2})", re.MULTILINE
 )
 
-COMMENT_LINE_RE = re.compile(r"^\s*<!--.*-->")
 FRONTMATTER_RE = re.compile(r"^---\s*\n.*?\n---\s*\n", re.DOTALL)
 
 
@@ -202,7 +200,9 @@ def analyze_sections(
                 confidence=sec.confidence,
                 detail=f"Stale since {sec.stale_since.strftime('%Y-%m-%d')} ({days} days ago)",
             ))
-            continue            # No Last Updated date
+            continue
+
+        # No Last Updated date
         if not sec.has_last_updated:
             location = f"(around line {sec.line_number})" if sec.line_number else ""
             heading_display = sec.heading or "(untitled section)"
@@ -277,7 +277,6 @@ def auto_fix_stale(filepath: str, rows: list[ReportRow], reference_date: datetim
     formatting change and is not expected to cause issues.
     """
     if not os.path.exists(filepath):
-        print(f"❌ Cannot fix: {filepath} not found")
         return 0
 
     with open(filepath, "r", encoding="utf-8") as f:
@@ -287,10 +286,9 @@ def auto_fix_stale(filepath: str, rows: list[ReportRow], reference_date: datetim
     sections_raw = SECTION_SPLITTER.split(content)
 
     # Collect stale sections that need fixing
-    stale_entries = [r for r in rows if r.status in ("STALE", "NO_DATE", "UNKNOWN")]
+    stale_entries = [r for r in rows if r.status in ISSUE_STATUSES]
 
     if not stale_entries:
-        print("✓ No stale entries to fix")
         return 0
 
     # Build date string for stale tag
@@ -301,10 +299,13 @@ def auto_fix_stale(filepath: str, rows: list[ReportRow], reference_date: datetim
         if not entry.heading:
             continue
 
-        # Find the section by heading
-        heading_pattern = f"## {re.escape(entry.heading)}"
+        # Find the section by its exact "## " heading line, so "### Heading"
+        # or a longer heading that shares a prefix is never tagged instead.
+        heading_pattern = re.compile(
+            rf"^##[ \t]+{re.escape(entry.heading)}[ \t]*(?:<!--.*)?$", re.MULTILINE
+        )
         for i, sec_raw in enumerate(sections_raw):
-            if re.search(heading_pattern, sec_raw):
+            if heading_pattern.search(sec_raw):
                 # Check if stale metadata already present
                 has_stale = re.search(r"\*{1,2}Stale Since:\*{1,2}", sec_raw)
                 if has_stale:
@@ -332,12 +333,28 @@ def auto_fix_stale(filepath: str, rows: list[ReportRow], reference_date: datetim
 
                 break
 
-    # Write back — note: this normalizes any trailing whitespace on `---` lines
-    new_content = "\n---\n".join(sections_raw)
-    with open(filepath, "w", encoding="utf-8") as f:
-        f.write(new_content)
+    if fixed_count == 0:
+        return 0
 
+    # Write back — note: this normalizes any trailing whitespace on `---` lines
+    write_atomically(filepath, "\n---\n".join(sections_raw))
     return fixed_count
+
+
+def write_atomically(filepath: str, text: str) -> None:
+    """Replace the file in one step, so an interrupted write cannot truncate it."""
+    target = os.path.realpath(filepath)
+    mode = stat.S_IMODE(os.stat(target).st_mode)
+    handle, temp_path = tempfile.mkstemp(dir=os.path.dirname(target), prefix=".memory-", suffix=".tmp")
+    try:
+        with os.fdopen(handle, "w", encoding="utf-8") as f:
+            f.write(text)
+        os.chmod(temp_path, mode)
+        os.replace(temp_path, target)
+    except BaseException:
+        if os.path.exists(temp_path):
+            os.unlink(temp_path)
+        raise
 
 
 # ─── Output ──────────────────────────────────────────────────────────────────
@@ -396,8 +413,8 @@ def print_fresh_section(rows: list[ReportRow]) -> None:
     print()
 
 
-def print_summary(rows: list[ReportRow]) -> tuple[int, int, int, int]:
-    """Print overall summary and return counts."""
+def print_summary(rows: list[ReportRow]) -> None:
+    """Print overall summary."""
     fresh = sum(1 for r in rows if r.status == "FRESH")
     stale = sum(1 for r in rows if r.status == "STALE")
     no_date = sum(1 for r in rows if r.status == "NO_DATE")
@@ -416,8 +433,6 @@ def print_summary(rows: list[ReportRow]) -> tuple[int, int, int, int]:
     else:
         print(f"  ⚠️   {total_issues} section(s) need attention.")
     print()
-
-    return fresh, stale, no_date, unknown
 
 
 # ─── Main ────────────────────────────────────────────────────────────────────
@@ -503,13 +518,17 @@ def main() -> int:
     # Analyze
     rows = analyze_sections(sections, args.days, reference_date)
 
-    # Collect counts
-    stale_count = sum(1 for r in rows if r.status == "STALE")
-    no_date_count = sum(1 for r in rows if r.status == "NO_DATE")
-    unknown_count = sum(1 for r in rows if r.status == "UNKNOWN")
-    already_stale_count = sum(1 for r in rows if r.status == "ALREADY_STALE")
-    fresh_count = sum(1 for r in rows if r.status == "FRESH")
-    total_issues = stale_count + no_date_count + unknown_count
+    # --fix mode: tag first, so the report (JSON included) shows the result
+    fixed = None
+    if args.fix and not args.dry_run:
+        fixed = auto_fix_stale(filepath, rows, reference_date)
+        if fixed > 0:
+            sections, error = parse_sections(filepath)
+            if sections:
+                rows = analyze_sections(sections, args.days, reference_date)
+
+    counts = count_statuses(rows)
+    total_issues = counts["needs_attention"]
 
     # JSON output
     if args.json:
@@ -518,12 +537,7 @@ def main() -> int:
             "threshold_days": args.days,
             "reference_date": reference_date.strftime("%Y-%m-%d"),
             "total_sections": len(rows),
-            "fresh": fresh_count,
-            "stale": stale_count,
-            "missing_date": no_date_count,
-            "unknown": unknown_count,
-            "already_stale": already_stale_count,
-            "needs_attention": total_issues,
+            **counts,
             "sections": [
                 {
                     "heading": r.heading,
@@ -536,6 +550,8 @@ def main() -> int:
                 for r in rows
             ],
         }
+        if fixed is not None:
+            output["fixed"] = fixed
         print(json.dumps(output, indent=2))
         return 1 if args.ci and total_issues > 0 else 0
 
@@ -544,7 +560,7 @@ def main() -> int:
 
     # --dry-run mode (preview what --fix would do without writing)
     if args.dry_run:
-        stale_headings = [r for r in rows if r.status in ("STALE", "NO_DATE", "UNKNOWN") and r.heading]
+        stale_headings = [r for r in rows if r.status in ISSUE_STATUSES and r.heading]
         if stale_headings:
             print("  🔍 DRY RUN — would tag the following sections as stale:")
             print()
@@ -556,34 +572,16 @@ def main() -> int:
             print("  🔍 DRY RUN — no sections would be tagged.")
         print()
 
-    # --fix mode
-    if args.fix and not args.dry_run:
-        fixed = auto_fix_stale(filepath, rows, reference_date)
+    if fixed is not None:
         print(f"  🔧 Auto-fix: {fixed} section(s) tagged as stale.")
         print()
-        # Re-parse and re-analyze after fix
-        if fixed > 0:
-            sections, error = parse_sections(filepath)
-            if sections:
-                rows = analyze_sections(sections, args.days, reference_date)
-                fresh_count = sum(1 for r in rows if r.status == "FRESH")
-                stale_count = sum(1 for r in rows if r.status == "STALE")
-                no_date_count = sum(1 for r in rows if r.status == "NO_DATE")
-                unknown_count = sum(1 for r in rows if r.status == "UNKNOWN")
-                already_stale_count = sum(1 for r in rows if r.status == "ALREADY_STALE")
-                total_issues = stale_count + no_date_count + unknown_count
 
     # Print sections needing attention
-    attention = [r for r in rows if r.status in ("STALE", "NO_DATE", "UNKNOWN", "ALREADY_STALE")]
-    if attention:
-        print_stale_section(rows)
+    print_stale_section(rows)
 
     # Print fresh sections (only in verbose mode)
     if args.verbose:
         print_fresh_section(rows)
-    elif fresh_count > 0 and total_issues == 0:
-        # In non-verbose mode, just show a summary line
-        pass
 
     # Summary
     print_summary(rows)
@@ -593,6 +591,19 @@ def main() -> int:
         return 1
 
     return 0
+
+
+def count_statuses(rows: list[ReportRow]) -> dict[str, int]:
+    """Count rows by status, using the keys of the JSON report."""
+    counts = {
+        "fresh": sum(1 for r in rows if r.status == "FRESH"),
+        "stale": sum(1 for r in rows if r.status == "STALE"),
+        "missing_date": sum(1 for r in rows if r.status == "NO_DATE"),
+        "unknown": sum(1 for r in rows if r.status == "UNKNOWN"),
+        "already_stale": sum(1 for r in rows if r.status == "ALREADY_STALE"),
+    }
+    counts["needs_attention"] = counts["stale"] + counts["missing_date"] + counts["unknown"]
+    return counts
 
 
 if __name__ == "__main__":
