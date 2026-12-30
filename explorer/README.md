@@ -30,6 +30,10 @@ under `.ai/`, and skips symlinks. It listens on `127.0.0.1` by default;
 network can then read the selected project notes. The default viewer is
 not a hosted service and does not make model calls.
 
+Explorer runs `git status`, `git log` and `git show` in each selected project
+on every refresh, and Git applies that repository's own configuration (for
+example its filters). Point it only at repositories you trust.
+
 ## Pinned Memory Freshness walkthrough
 
 A separate static teaching view over the repository, starting with one curated feature.
@@ -58,7 +62,10 @@ build with `--date YYYY-MM-DD` (the default is the current UTC date).
   history, not a log of agent actions or test outcomes. Use a full clone for
   complete history.
 
-Run the build tests with `python3 -B -m unittest discover -s explorer -p 'test_*.py'`.
+Run the Explorer tests from the repo root with
+`python3 -B -m unittest discover -s explorer -p 'test_*.py'`. They import `build` and `serve`
+directly, so `discover -s tests` does not find them, and they need full Git history, not a
+shallow clone. CI runs them in `.github/workflows/test.yml`.
 
 If publishing the static walkthrough, deploy only `explorer/dist/`, not the repo root. The output includes the guide,
 its cited excerpts, checker results, and commit messages. Review that content
