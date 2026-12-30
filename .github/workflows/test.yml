@@ -16,7 +16,7 @@ concurrency:
 jobs:
   test:
     name: Python ${{ matrix.python-version }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04  # setup-python has no 3.9 build for newer ubuntu-latest images
     timeout-minutes: 10
     strategy:
       fail-fast: false
