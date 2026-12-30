@@ -1,0 +1,11 @@
+# Tool settings only; OmniAgent OS is not an installable package and has no
+# runtime dependencies. ruff is a dev-only tool (pip install ruff).
+
+[tool.ruff]
+target-version = "py39"
+line-length = 120
+# Vendored third-party skill code keeps its upstream style.
+extend-exclude = [".claude/skills"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "B"]

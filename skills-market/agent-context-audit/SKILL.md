@@ -2,7 +2,7 @@
 name: agent-context-audit
 description: Audit the instruction files that steer coding agents (AGENTS.md, CLAUDE.md, .cursorrules, copilot-instructions, .ai/, .claude/skills) for token cost, duplication, contradictions, stale facts, broken file references and absolute paths. Produces a ranked trim list showing what to delete, merge or move out of always-loaded context, with the estimated context saved per change. Use when an agent ignores instructions, when a rules file has grown large, when setup feels slow or expensive, or when the user says "audit my CLAUDE.md", "my agent ignores my rules", "context bloat", "why is my agent forgetting", or "clean up my agent config".
 license: MIT
-compatibility: Requires Python 3.8+. Read-only; makes no changes without --apply-less flag. No network access.
+compatibility: Requires Python 3.8+. Read-only; never modifies files. No network access.
 metadata:
   author: Shahnawas
   support: https://github.com/mdadeel/OmniAgent-OS

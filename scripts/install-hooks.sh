@@ -1,6 +1,6 @@
 #!/bin/sh
 # ─────────────────────────────────────────────────────────────────────────────
-# install-hooks.sh — Install git hooks for the AI Workspace OS
+# install-hooks.sh — Install git hooks for OmniAgent OS
 #
 # Symlinks hooks from scripts/ into .git/hooks/ so they are always in sync
 # with the tracked versions.
@@ -147,7 +147,7 @@ list_hooks() {
 
 echo ""
 echo "┌──────────────────────────────────────────────┐"
-echo "│  AI Workspace OS — Git Hook Installer        │"
+echo "│  OmniAgent OS — Git Hook Installer           │"
 echo "└──────────────────────────────────────────────┘"
 
 # Parse arguments

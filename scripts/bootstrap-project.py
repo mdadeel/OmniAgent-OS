@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-AI Workspace OS — Project Bootstrap
+OmniAgent OS — Project Bootstrap
 
 Generates CLAUDE.md, AGENTS.md, and a shared .ai/ handoff for any project.
 Prompts for project details and fills in all placeholders automatically.
@@ -19,11 +19,14 @@ Supports:
     --priority PRIO    Current priority (default: "Initial project setup")
     --non-interactive  Skip prompts, use provided flags or defaults
     --dry-run          Show what would be created without writing
+    --with-freshness   Also copy the memory freshness checker, its Git hook and
+                       installer, and the GitHub Actions workflow
 """
 
 from __future__ import annotations
 
 import argparse
+import shutil
 import subprocess
 import sys
 from datetime import date
@@ -438,6 +441,16 @@ None yet.
 TASKS_IGNORE = ".ai/tasks.md"
 SESSION_PATH = ".ai/session.md"
 
+# Copied as-is by --with-freshness; paths are the same in this repo and the target,
+# so the hook, the installer and the workflow find the checker where they expect it.
+TOOLKIT_ROOT = Path(__file__).resolve().parents[1]
+FRESHNESS_FILES = (
+    ("scripts/check-memory-freshness.py", "Memory freshness checker"),
+    ("scripts/pre-commit", "Pre-commit hook that runs the checker"),
+    ("scripts/install-hooks.sh", "Installs the hook into this repo's .git/hooks"),
+    (".github/workflows/memory-freshness.yml", "GitHub Actions freshness check"),
+)
+
 
 # ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -465,12 +478,13 @@ def parse_stack(stack_str: str) -> tuple[str, str, str]:
 
     for part in parts:
         lower = part.lower()
+        # Frontend before backend: "java" is a substring of "javascript".
         if any(kw in lower for kw in db_keywords):
             database = part
-        elif any(kw in lower for kw in backend_keywords):
-            backend = part
         elif any(kw in lower for kw in frontend_keywords):
             frontend = part
+        elif any(kw in lower for kw in backend_keywords):
+            backend = part
         else:
             # Unclassified: put in backend by default
             if backend == "<!-- Framework -->":
@@ -550,6 +564,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
             "  %(prog)s --name MyApp --desc \"An iOS app\"          # Skip name prompts\n"
             "  %(prog)s --name MyApp --non-interactive             # Use defaults for rest\n"
             "  %(prog)s --dry-run                                 # Preview only\n"
+            "  %(prog)s --with-freshness                          # Add the freshness check\n"
         ),
     )
     parser.add_argument(
@@ -580,6 +595,11 @@ def build_arg_parser() -> argparse.ArgumentParser:
         "--dry-run", action="store_true",
         help="Show what would be created without writing files",
     )
+    parser.add_argument(
+        "--with-freshness", action="store_true",
+        help=("Also copy the memory freshness checker, pre-commit hook and hook installer into "
+              "scripts/, and the workflow into .github/workflows/ (existing files are kept)"),
+    )
     return parser
 
 
@@ -593,7 +613,7 @@ def main() -> int:
 
     print()
     print("┌──────────────────────────────────────────────┐")
-    print("│  AI Workspace OS — Project Bootstrap         │")
+    print("│  OmniAgent OS — Project Bootstrap            │")
     print("└──────────────────────────────────────────────┘")
     print()
 
@@ -682,6 +702,11 @@ def main() -> int:
         TASKS_MD.format(today=today),
     ))
 
+    # Freshness tooling, copied from this checkout (content is the source Path)
+    if args.with_freshness:
+        for rel, desc in FRESHNESS_FILES:
+            files_to_create.append((target / rel, desc, TOOLKIT_ROOT / rel))
+
     # docs/ — just create the directory, no files
     docs_dir = target / "docs"
 
@@ -725,7 +750,10 @@ def main() -> int:
             continue
 
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(content, encoding="utf-8")
+        if isinstance(content, Path):
+            shutil.copy(content, path)  # keeps the executable bit of scripts
+        else:
+            path.write_text(content, encoding="utf-8")
         created.append((path, desc))
 
     # Create docs directory
@@ -734,7 +762,7 @@ def main() -> int:
     if add_tasks_ignore:
         with gitignore_path.open("a", encoding="utf-8") as output:
             prefix = "\n" if ignore_text else ""
-            output.write(f"{prefix}# AI Workspace OS — optional local tasks\n{TASKS_IGNORE}\n")
+            output.write(f"{prefix}# OmniAgent OS — optional local tasks\n{TASKS_IGNORE}\n")
 
     # ── Report ────────────────────────────────────────────────────────────────
 
@@ -751,7 +779,7 @@ def main() -> int:
     if skipped:
         print()
         print(f"  {yellow('⚠️ ')} Skipped (already exist):")
-        for path, desc in skipped:
+        for path, _desc in skipped:
             rel = path.relative_to(target)
             print(f"    {rel}")
     report_migration(target, ignore_text)
@@ -763,6 +791,10 @@ def main() -> int:
     print(f"   1. Review {dim('.ai/context.md')} and fill in links")
     print(f"   2. Review {dim('.ai/architecture.md')} and add your architecture")
     print(f"   3. Open this same project in each tool. Resume from {dim(SESSION_PATH)}.")
+    if args.with_freshness:
+        print(f"   4. Run {dim('sh scripts/install-hooks.sh')} to enable the pre-commit hook.")
+        print(f"      Sections seeded as UNKNOWN in {dim('.ai/memory.md')} fail the check until")
+        print("      you document and verify them, or delete the ones that do not apply.")
     print()
 
     return 0
