@@ -6,11 +6,15 @@ on:
     paths:
       - ".ai/memory.md"
       - "scripts/check-memory-freshness.py"
+      - "scripts/pre-commit"
+      - ".github/workflows/memory-freshness.yml"
   pull_request:
     branches: [main]
     paths:
       - ".ai/memory.md"
       - "scripts/check-memory-freshness.py"
+      - "scripts/pre-commit"
+      - ".github/workflows/memory-freshness.yml"
   schedule:
     # Weekly check: every Monday at 09:00 UTC
     - cron: "0 9 * * 1"
@@ -23,9 +27,12 @@ permissions:
 jobs:
   check-freshness:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Setup Python
         uses: actions/setup-python@v5
