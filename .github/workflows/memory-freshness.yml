@@ -51,7 +51,7 @@ jobs:
 
       - name: Upload memory.md artifact (only on failure)
         if: steps.check.outcome == 'failure'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: memory-freshness-report
           path: .ai/memory.md
