@@ -581,8 +581,11 @@ def main() -> int:
             print("  🔍 DRY RUN — no sections would be marked.")
         print()
 
-    if fixed is not None:
+    if fixed:
         print(f"  🔧 --fix: {fixed} section(s) marked for review. They still need attention: {REVIEW_HINT}.")
+        print()
+    elif fixed == 0:
+        print("  🔧 --fix: no new sections to mark.")
         print()
 
     # Print sections needing attention

@@ -142,6 +142,7 @@ class FreshnessCheckerTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0)
         self.assertIn("1 section(s) marked for review", result.stdout)
         self.assertIn("Old", result.stdout)
+        self.assertIn("no new sections to mark", self.run_checker("--fix").stdout)
 
     def test_marked_sections_keep_failing_ci_until_reviewed(self):
         self.write(memory(section("Old", updated="2025-01-01")))
