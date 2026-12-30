@@ -322,7 +322,7 @@ def auto_fix_stale(filepath: str, rows: list[ReportRow], reference_date: datetim
                 lines = sec_raw.split("\n")
                 inserted = False
 
-                for j, line in enumerate(lines):
+                for line in lines:
                     if re.match(r"\s*\*{1,2}Confidence:\*{1,2}", line):
                         sections_raw[i] = sec_raw.replace(
                             line,

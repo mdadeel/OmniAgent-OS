@@ -113,7 +113,7 @@ def find_duplicates(docs):
                 continue
             index.setdefault(key, []).append((path, no, line.strip()))
     dups = []
-    for key, hits in index.items():
+    for hits in index.values():
         files = {h[0] for h in hits}
         if len(files) > 1:
             dups.append({"line": hits[0][2], "locations": hits, "savings": tokens(hits[0][2])})

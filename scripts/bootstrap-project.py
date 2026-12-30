@@ -779,7 +779,7 @@ def main() -> int:
     if skipped:
         print()
         print(f"  {yellow('⚠️ ')} Skipped (already exist):")
-        for path, desc in skipped:
+        for path, _desc in skipped:
             rel = path.relative_to(target)
             print(f"    {rel}")
     report_migration(target, ignore_text)
